@@ -11,15 +11,18 @@ namespace RestauranteWeb.Controllers
         private readonly IPedidoService pedidoService;
         private readonly IItemCardapioService itemCardapioService;
         private readonly IFuncionarioService funcionarioService;
+        private readonly IGrupoCardapioService grupoCardapioService;
 
         public PedidoController(
             IPedidoService pedidoService,
             IItemCardapioService itemCardapioService,
-            IFuncionarioService funcionarioService)
+            IFuncionarioService funcionarioService,
+            IGrupoCardapioService grupoCardapioService)
         {
             this.pedidoService = pedidoService;
             this.itemCardapioService = itemCardapioService;
             this.funcionarioService = funcionarioService;
+            this.grupoCardapioService = grupoCardapioService;
         }
 
         [HttpGet]
@@ -106,15 +109,16 @@ namespace RestauranteWeb.Controllers
                 }
             }
 
-            CarregarDadosDaTela(model);
+            CarregarGarcons(model);
+            CarregarGrupos(model);
 
             return View(model);
         }
 
-        private void CarregarDadosDaTela(
-            RegistrarPedidoViewModel model)
+        private void CarregarDadosDaTela(RegistrarPedidoViewModel model)
         {
             CarregarGarcons(model);
+            CarregarGrupos(model);
             CarregarItens(model);
         }
 
@@ -129,18 +133,39 @@ namespace RestauranteWeb.Controllers
                 model.IdGarcom);
         }
 
-        private void CarregarItens(
-            RegistrarPedidoViewModel model)
+        private void CarregarGrupos(RegistrarPedidoViewModel model)
+        {
+            var gruposDisponiveis = grupoCardapioService.GetAll()
+                .Where(grupo => itemCardapioService.GetAll().Any(item =>
+                    item.IdGrupoCardapio == grupo.Id &&
+                    item.IdRestaurante == model.IdRestaurante &&
+                    item.Ativo == 1 &&
+                    item.Disponivel == "1"))
+                .OrderBy(grupo => grupo.Nome)
+                .ToList();
+
+            model.GruposCardapio = new SelectList(
+                gruposDisponiveis,
+                "Id",
+                "Nome",
+                model.IdGrupoCardapio);
+        }
+        private void CarregarItens(RegistrarPedidoViewModel model)
         {
             var quantidadesInformadas = model.Itens
                 .GroupBy(item => item.IdItemCardapio)
-                .ToDictionary(
-                    grupo => grupo.Key,
-                    grupo => grupo.First().Quantidade);
+                .ToDictionary(grupo => grupo.Key, grupo => grupo.First().Quantidade);
+
+            if (model.IdGrupoCardapio == null || model.IdGrupoCardapio == 0)
+            {
+                model.Itens = [];
+                return;
+            }
 
             model.Itens = itemCardapioService.GetAll()
                 .Where(item =>
                     item.IdRestaurante == model.IdRestaurante &&
+                    item.IdGrupoCardapio == model.IdGrupoCardapio &&
                     item.Ativo == 1 &&
                     item.Disponivel == "1")
                 .OrderBy(item => item.Nome)
@@ -149,10 +174,29 @@ namespace RestauranteWeb.Controllers
                     IdItemCardapio = item.Id,
                     Nome = item.Nome,
                     Preco = item.Preco,
-                    Quantidade = quantidadesInformadas
-                        .GetValueOrDefault(item.Id)
+                    Quantidade = quantidadesInformadas.GetValueOrDefault(item.Id)
                 })
                 .ToList();
+        }
+        [HttpGet]
+        public IActionResult GetItensPorGrupo(uint idRestaurante, uint idGrupoCardapio)
+        {
+            var itens = itemCardapioService.GetAll()
+                .Where(item =>
+                    item.IdRestaurante == idRestaurante &&
+                    item.IdGrupoCardapio == idGrupoCardapio &&
+                    item.Ativo == 1 &&
+                    item.Disponivel == "1")
+                .OrderBy(item => item.Nome)
+                .Select(item => new
+                {
+                    id = item.Id,
+                    nome = item.Nome,
+                    preco = item.Preco
+                })
+                .ToList();
+
+            return Json(itens);
         }
     }
 }

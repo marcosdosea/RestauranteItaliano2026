@@ -14,6 +14,9 @@ namespace RestauranteWeb.Models
         public uint? IdGarcom { get; set; }
 
         public SelectList? Garcons { get; set; }
+        public uint? IdGrupoCardapio { get; set; }
+
+        public SelectList? GruposCardapio { get; set; }
 
         public List<ItemPedidoViewModel> Itens { get; set; } = [];
     }

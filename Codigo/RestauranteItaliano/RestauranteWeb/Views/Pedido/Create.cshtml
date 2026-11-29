@@ -43,52 +43,77 @@
         <span asp-validation-for="IdGarcom" class="text-danger"></span>
     </div>
 
-    @if (Model.Itens.Count == 0)
-    {
-        <div class="alert alert-warning">
-            Não há itens ativos e disponíveis no cardápio deste restaurante.
-        </div>
-    }
-    else
-    {
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Item</th>
-                    <th>Preço</th>
-                    <th>Quantidade</th>
-                </tr>
-            </thead>
-            <tbody>
-                @for (var i = 0; i < Model.Itens.Count; i++)
-                {
-                    <tr>
-                        <td>
-                            @Model.Itens[i].Nome
+    <div class="mb-3">
+        <label asp-for="IdGrupoCardapio" class="form-label">
+            Grupo do cardápio
+        </label>
 
-                            <input asp-for="Itens[i].IdItemCardapio"
-                                   type="hidden" />
-                        </td>
-                        <td>
-                            @(Model.Itens[i].Preco?.ToString("C") ?? "—")
-                        </td>
-                        <td>
-                            <input asp-for="Itens[i].Quantidade"
-                                   class="form-control"
-                                   type="number"
-                                   min="0"
-                                   step="0.01" />
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+        <select asp-for="IdGrupoCardapio"
+                asp-items="Model.GruposCardapio"
+                class="form-select">
+            <option value="">Selecione um grupo</option>
+        </select>
+    </div>
 
-        <button type="submit" class="btn btn--tinta">
-            Registrar pedido
-        </button>
-    }
+    <div id="areaItens">
+        <p class="text-muted">
+            Selecione um grupo do cardápio para visualizar os itens.
+        </p>
+    </div>
+
+    <div id="itensSelecionados"></div>
+
+    <button type="submit" class="btn btn--tinta">
+        Registrar pedido
+    </button>
 </form>
+
+<!-- Modal de confirmação -->
+<div class="modal fade"
+     id="modalConfirmarPedido"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Confirmar pedido
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Fechar">
+                </button>
+            </div>
+
+            <div class="modal-body">
+                Deseja realmente registrar este pedido?
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+
+                <button type="button"
+                        class="btn btn--tinta"
+                        id="btnConfirmarPedido">
+                    Confirmar pedido
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
 
 <a asp-controller="Atendimento"
    asp-action="Index"
@@ -96,3 +121,203 @@
    class="btn btn-outline-secondary mt-3">
     Voltar ao mapa de mesas
 </a>
+
+@section Scripts {
+
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            const idRestaurante = $('#IdRestaurante').val();
+            const selectGrupo = $('#IdGrupoCardapio');
+            const areaItens = $('#areaItens');
+            const itensSelecionados = $('#itensSelecionados');
+
+            // Guarda as quantidades dos itens.
+            const quantidades = {};
+
+            @foreach (var item in Model.Itens)
+            {
+                    if (item.Quantidade > 0)
+                    {
+                            <text>
+                                    quantidades[@item.IdItemCardapio] = @item.Quantidade.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                            </text>
+                    }
+            }
+
+            let tabela = null;
+
+            function montarTabela() {
+                areaItens.html(`
+                    <table id="tabelaItensPedido" class="table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Preço</th>
+                                <th>Quantidade</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                `);
+            }
+
+            function carregarItens(idGrupo) {
+
+                if (!idGrupo) {
+                    if (tabela) {
+                        tabela.destroy();
+                        tabela = null;
+                    }
+
+                    areaItens.html(`
+                        <p class="text-muted">
+                            Selecione um grupo do cardápio para visualizar os itens.
+                        </p>
+                    `);
+
+                    return;
+                }
+
+                if (tabela) {
+                    tabela.destroy();
+                    tabela = null;
+                }
+
+                $.getJSON(
+                    '@Url.Action("GetItensPorGrupo", "Pedido")',
+                    {
+                        idRestaurante: idRestaurante,
+                        idGrupoCardapio: idGrupo
+                    },
+                    function (itens) {
+
+                        montarTabela();
+
+                        tabela = $('#tabelaItensPedido').DataTable({
+                            data: itens,
+                            pageLength: 5,
+                            lengthMenu: [5, 10],
+
+                            columns: [
+                                {
+                                    data: 'nome'
+                                },
+                                {
+                                    data: 'preco',
+                                    render: function (preco) {
+                                        if (preco == null)
+                                            return '—';
+
+                                        return Number(preco).toLocaleString(
+                                            'pt-BR',
+                                            {
+                                                style: 'currency',
+                                                currency: 'BRL'
+                                            }
+                                        );
+                                    }
+                                },
+                                {
+                                    data: 'id',
+                                    orderable: false,
+                                    searchable: false,
+                                    render: function (id) {
+                                        return `
+                                            <input
+                                                type="number"
+                                                class="form-control quantidade-item"
+                                                min="0"
+                                                step="1"
+                                                data-id="${id}"
+                                                value="${quantidades[id] || 0}"
+                                            />
+                                        `;
+                                    }
+                                }
+                            ],
+
+                            language: {
+                                url: 'https://cdn.datatables.net/plug-ins/2.3.2/i18n/pt-BR.json'
+                            }
+                        });
+                    }
+                );
+            }
+
+            // Guarda a quantidade digitada.
+            areaItens.on('input', '.quantidade-item', function () {
+                const id = $(this).data('id');
+                const quantidade = parseFloat(this.value) || 0;
+
+                quantidades[id] = quantidade;
+            });
+
+            // Carrega os itens quando o grupo é alterado.
+            selectGrupo.on('change', function () {
+                carregarItens(this.value);
+            });
+
+            // Carrega o grupo selecionado ao abrir a tela.
+            if (selectGrupo.val()) {
+                carregarItens(selectGrupo.val());
+            }
+
+            // Controle de envio do formulário.
+            let confirmarEnvio = false;
+
+            const formulario = $('form');
+
+            // Prepara os itens e abre a janela de confirmação.
+            formulario.on('submit', function (event) {
+
+                if (confirmarEnvio) {
+                    return;
+                }
+
+                event.preventDefault();
+
+                itensSelecionados.empty();
+
+                let indice = 0;
+
+                for (const id in quantidades) {
+
+                    const quantidade = quantidades[id];
+
+                    if (quantidade > 0) {
+
+                        itensSelecionados.append(`
+                            <input type="hidden"
+                                   name="Itens[${indice}].IdItemCardapio"
+                                   value="${id}" />
+
+                            <input type="hidden"
+                                   name="Itens[${indice}].Quantidade"
+                                   value="${quantidade}" />
+                        `);
+
+                        indice++;
+                    }
+                }
+
+                const modal = bootstrap.Modal.getOrCreateInstance(
+                    document.getElementById('modalConfirmarPedido')
+                );
+
+                modal.show();
+            });
+
+            // Confirma e envia o formulário.
+            $('#btnConfirmarPedido').on('click', function () {
+
+                confirmarEnvio = true;
+
+                formulario[0].requestSubmit();
+            });
+
+        });
+    </script>
+}

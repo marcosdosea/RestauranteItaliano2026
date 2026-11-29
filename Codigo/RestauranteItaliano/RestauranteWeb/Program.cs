@@ -49,6 +49,7 @@ namespace RestauranteWeb
             builder.Services.AddTransient<IResumoService, ResumoService>();
             builder.Services.AddTransient<IAtendimentoService, AtendimentoService>();
             builder.Services.AddTransient<IPedidoService, PedidoService>();
+            builder.Services.AddTransient<IMesaService, MesaService>();
             builder.Services.AddTransient<IFuncionarioService, FuncionarioService>();
 
             // Configuração do Mapster
