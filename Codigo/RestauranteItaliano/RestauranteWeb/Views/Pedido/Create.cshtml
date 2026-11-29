@@ -1,5 +1,11 @@
 ﻿@model RestauranteWeb.Models.RegistrarPedidoViewModel
-
+@section Estilos {
+    <style>
+        .dt-search label {
+    margin-right: 12px;
+        }
+    </style>
+}
 @{
     ViewData["Title"] = "Registrar pedido";
 }
@@ -91,8 +97,19 @@
             </div>
 
             <div class="modal-body">
-                Deseja realmente registrar este pedido?
-            </div>
+
+    <p>Confira os itens antes de registrar:</p>
+
+    <div id="resumoPedido"></div>
+
+    <hr />
+
+    <p class="mb-0">
+        <strong>Total de unidades:</strong>
+        <span id="totalUnidades">0</span>
+    </p>
+
+</div>
 
             <div class="modal-footer">
 
@@ -136,6 +153,7 @@
 
             // Guarda as quantidades dos itens.
             const quantidades = {};
+            const nomesItens = {};
 
             @foreach (var item in Model.Itens)
             {
@@ -193,7 +211,9 @@
                         idGrupoCardapio: idGrupo
                     },
                     function (itens) {
-
+                        itens.forEach(function (item) {
+                           nomesItens[item.id] = item.nome;
+                           }); 
                         montarTabela();
 
                         tabela = $('#tabelaItensPedido').DataTable({
@@ -281,13 +301,32 @@
 
                 itensSelecionados.empty();
 
+                const resumoPedido = $('#resumoPedido');
+                resumoPedido.empty();
                 let indice = 0;
+                let total = 0;      
 
                 for (const id in quantidades) {
 
                     const quantidade = quantidades[id];
 
                     if (quantidade > 0) {
+                        // Adiciona o nome e a quantidade ao resumo.
+                    const linha = $('<div>')
+                        .addClass('d-flex justify-content-between mb-2');
+
+                    $('<span>')
+                        .text(nomesItens[id] || `Item ${id}`)
+                        .appendTo(linha);
+
+                    $('<strong>')
+                        .text(quantidade)
+                        .appendTo(linha);
+
+                    resumoPedido.append(linha);
+
+                    // Soma as unidades selecionadas.
+                    total += quantidade;
 
                         itensSelecionados.append(`
                             <input type="hidden"
@@ -303,6 +342,8 @@
                     }
                 }
 
+                // Atualiza o total de unidades
+                $('#totalUnidades').text(total);
                 const modal = bootstrap.Modal.getOrCreateInstance(
                     document.getElementById('modalConfirmarPedido')
                 );
