@@ -9,23 +9,23 @@ namespace RestauranteWeb.Models
     public class FuncionarioViewModel
     {
         [Display(Name = "Código")]
-        [BindNever]
         public uint? Id { get; set; }
 
         [Display(Name = "Nome")]
         [Required(ErrorMessage = "Informe o nome do funcionário.")]
         [StringLength(45, MinimumLength = 3,
             ErrorMessage = "O nome deve ter entre {2} e {1} caracteres.")]
+        public string Nome { get; set; } = string.Empty;
 
+        [Display(Name = "Restaurante")]
         [BindNever]
         [ValidateNever]
         public string? NomeRestaurante { get; set; }
 
+        [Display(Name = "Tipo de funcionário")]
         [BindNever]
         [ValidateNever]
         public string? NomeTipoFuncionario { get; set; }
-
-        public string Nome { get; set; } = string.Empty;
 
         [Display(Name = "CPF")]
         [Required(ErrorMessage = "Informe o CPF.")]

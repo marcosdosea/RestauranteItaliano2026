@@ -1,60 +1,41 @@
 @model RestauranteWeb.Models.FuncionarioViewModel
-
 @{
-    ViewData["Title"] = "Deletar Funcionário";
+    ViewData["Title"] = "Excluir funcionário";
 }
 
-<h1>Deletar Funcionário</h1>
+<section class="registro" aria-labelledby="titulo-excluir">
+    <hgroup class="titulo-pagina__texto">
+        <p class="u-rotulo">Excluir funcionário</p>
+        <h1 class="registro__titulo" id="titulo-excluir">Tirar este funcionário da equipe de vez?</h1>
+    </hgroup>
 
-<h3>Tem certeza de que deseja deletar este funcionário?</h3>
+    <div asp-validation-summary="All" class="alerta alerta--erro" role="alert"></div>
 
-<hr />
+    <partial name="_Ficha" model="Model" />
 
-<div>
-    <dl class="row">
+    <p class="alerta">
+        <svg class="icone icone--grande" aria-hidden="true"><use href="#icone-atencao"></use></svg>
+        <span>
+            <strong>Excluir não tem volta.</strong> O funcionário some da lista.
+            Se ele já atendeu algum pedido, o sistema não deixa excluir.
+        </span>
+    </p>
 
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.Id)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.Id)
-        </dd>
-
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.Nome)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.Nome)
-        </dd>
-
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.Cpf)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.Cpf)
-        </dd>
-
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.NomeTipoFuncionario)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.NomeTipoFuncionario)
-        </dd>
-
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.NomeRestaurante)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.NomeRestaurante)
-        </dd>
-
-    </dl>
-
-    <form asp-action="DeleteConfirmed" method="post">
-        <input type="hidden" asp-for="Id" />
-
-        <input type="submit" value="Deletar" class="btn btn-danger" />
-
-        <a asp-action="Index" class="btn btn-secondary">Voltar</a>
+    <form asp-action="DeleteConfirmed" asp-route-id="@Model.Id" method="post">
+        <menu class="grupo-botoes u-lista-limpa">
+            <li>
+                <a class="btn btn--tinta btn--voltar" asp-action="Index">
+                    <svg class="icone" aria-hidden="true"><use href="#icone-voltar"></use></svg>
+                    Manter o funcionário
+                </a>
+            </li>
+            <li>
+                <button class="btn btn--perigo" type="submit">
+                    <svg class="icone" aria-hidden="true"><use href="#icone-lixeira"></use></svg>
+                    Excluir definitivamente
+                </button>
+            </li>
+            <li><a class="u-link-simples" asp-action="Edit" asp-route-id="@Model.Id">Editar em vez de excluir</a></li>
+        </menu>
     </form>
-</div>
+</section>

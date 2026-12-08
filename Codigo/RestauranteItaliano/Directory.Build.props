@@ -1,0 +1,15 @@
+<Project>
+
+  <!--
+    Analisador estático do SonarQube/SonarCloud em todos os projetos da solução.
+    As regras rodam no próprio build (Visual Studio ou "dotnet build") e os avisos
+    aparecem com o código Sxxxx na Lista de Erros, antes de o código ir para o GitHub.
+  -->
+  <ItemGroup>
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.*">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>

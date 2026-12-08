@@ -1,104 +1,25 @@
 @model RestauranteWeb.Models.FuncionarioViewModel
-
 @{
-    ViewData["Title"] = "Detalhes do Funcionário";
+    ViewData["Title"] = Model.Nome;
 }
 
-<h1>Detalhes do Funcionário</h1>
+<section class="registro" aria-labelledby="titulo-detalhes">
+    <header class="titulo-pagina titulo-pagina--empilhado">
+        <a class="link-voltar" asp-action="Index">
+            <svg class="icone" aria-hidden="true"><use href="#icone-voltar"></use></svg>
+            Voltar para a lista
+        </a>
+        <hgroup class="titulo-pagina__texto">
+            <p class="u-rotulo">Funcionário</p>
+            <h1 class="titulo-pagina__titulo" id="titulo-detalhes">@Model.Nome</h1>
+        </hgroup>
+    </header>
 
-<hr />
+    <partial name="_Ficha" model="Model" />
 
-<div>
-    <dl class="row">
-
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.Id)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.Id)
-        </dd>
-
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.Nome)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.Nome)
-        </dd>
-
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.Cpf)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.Cpf)
-        </dd>
-
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.Cep)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.Cep)
-        </dd>
-
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.Rua)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.Rua)
-        </dd>
-
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.Bairro)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.Bairro)
-        </dd>
-
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.Cidade)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.Cidade)
-        </dd>
-
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.Estado)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.Estado)
-        </dd>
-
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.Telefone1)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.Telefone1)
-        </dd>
-
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.Telefone2)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.Telefone2)
-        </dd>
-
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.NomeTipoFuncionario)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.NomeTipoFuncionario)
-        </dd>
-
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.NomeRestaurante)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.NomeRestaurante)
-        </dd>
-
-    </dl>
-</div>
-
-<div>
-    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
-    <a asp-action="Index" class="btn btn-secondary">Voltar</a>
-</div>
+    <menu class="grupo-botoes u-lista-limpa">
+        <li><a class="btn btn--tinta" asp-action="Edit" asp-route-id="@Model.Id">Editar funcionário</a></li>
+        <li><a class="btn btn--contorno" asp-action="Index">Voltar</a></li>
+        <li><a class="btn btn--perigo" asp-action="Delete" asp-route-id="@Model.Id">Excluir</a></li>
+    </menu>
+</section>

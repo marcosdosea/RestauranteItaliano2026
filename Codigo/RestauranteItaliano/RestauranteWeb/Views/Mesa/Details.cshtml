@@ -3,7 +3,7 @@
     ViewData["Title"] = Model.Identificacao;
 }
 
-<section class="confirmacao" aria-labelledby="titulo-detalhes">
+<section class="registro" aria-labelledby="titulo-detalhes">
     <header class="titulo-pagina titulo-pagina--empilhado">
         <a class="link-voltar" asp-action="Index">
             <svg class="icone" aria-hidden="true"><use href="#icone-voltar"></use></svg>
@@ -11,7 +11,7 @@
         </a>
         <hgroup class="titulo-pagina__texto">
             <p class="u-rotulo">Mesa</p>
-            <h1 class="titulo-pagina__titulo" id="titulo-detalhes">@Html.DisplayFor(model => model.Identificacao)<span class="u-acento">.</span></h1>
+            <h1 class="titulo-pagina__titulo" id="titulo-detalhes">@Html.DisplayFor(model => model.Identificacao)</h1>
         </hgroup>
     </header>
 

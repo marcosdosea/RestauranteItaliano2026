@@ -63,9 +63,12 @@ namespace RestauranteWeb.Models
                         },
                         new EntradaIndiceModel
                         {
-                        Titulo = "Mesas",
-                        Descricao = "as mesas que o restaurante gerencia",
-                        CasoDeUso = "CS08"
+                            Titulo = "Mesas",
+                            Descricao = "as mesas que o restaurante gerencia",
+                            CasoDeUso = "CS08",
+                            Controller = "Mesa",
+                            Singular = "mesa",
+                            Plural = "mesas"
                         }
                     }
                 },
@@ -94,8 +97,9 @@ namespace RestauranteWeb.Models
                         new EntradaIndiceModel
                         {
                             Titulo = "Pagamentos",
-                            Descricao = "parciais ou totais, por atendimento",
-                            CasoDeUso = "CS11"
+                            Descricao = "parciais ou totais, com recibo por e-mail",
+                            CasoDeUso = "CS11",
+                            Controller = "Pagamento"
                         }
                     }
                 },

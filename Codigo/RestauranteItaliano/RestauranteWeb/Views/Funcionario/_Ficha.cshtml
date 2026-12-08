@@ -1,0 +1,51 @@
+@model RestauranteWeb.Models.FuncionarioViewModel
+@{
+    // o CPF é guardado só com números; na ficha aparece com pontos e traço
+    var cpf = Model.Cpf.Length == 11 ? Util.Methods.PatternCpf(Model.Cpf) : Model.Cpf;
+    var cidade = string.Join(" - ", new[] { Model.Cidade, Model.Estado }.Where(texto => !string.IsNullOrWhiteSpace(texto)));
+    string Valor(string? texto) => string.IsNullOrWhiteSpace(texto) ? "—" : texto;
+}
+
+<article class="ficha" aria-labelledby="ficha-nome" data-inclinar>
+    <header class="ficha__cabeca">
+        <span class="ficha__grupo">@Valor(Model.NomeTipoFuncionario)</span>
+        <span class="ficha__codigo">código @Model.Id</span>
+    </header>
+    <div class="linha-carta">
+        <h2 class="linha-carta__nome" id="ficha-nome">@Model.Nome</h2>
+    </div>
+    <dl class="ficha__dados">
+        <div class="ficha__dado">
+            <dt class="ficha__termo">@Html.DisplayNameFor(m => m.NomeRestaurante)</dt>
+            <dd class="ficha__valor">@Valor(Model.NomeRestaurante)</dd>
+        </div>
+        <div class="ficha__dado">
+            <dt class="ficha__termo">@Html.DisplayNameFor(m => m.Cpf)</dt>
+            <dd class="ficha__valor">@cpf</dd>
+        </div>
+        <div class="ficha__dado">
+            <dt class="ficha__termo">@Html.DisplayNameFor(m => m.Rua)</dt>
+            <dd class="ficha__valor">@Valor(Model.Rua)</dd>
+        </div>
+        <div class="ficha__dado">
+            <dt class="ficha__termo">@Html.DisplayNameFor(m => m.Bairro)</dt>
+            <dd class="ficha__valor">@Valor(Model.Bairro)</dd>
+        </div>
+        <div class="ficha__dado">
+            <dt class="ficha__termo">@Html.DisplayNameFor(m => m.Cidade)</dt>
+            <dd class="ficha__valor">@Valor(cidade)</dd>
+        </div>
+        <div class="ficha__dado">
+            <dt class="ficha__termo">@Html.DisplayNameFor(m => m.Cep)</dt>
+            <dd class="ficha__valor">@Valor(Model.Cep)</dd>
+        </div>
+        <div class="ficha__dado">
+            <dt class="ficha__termo">@Html.DisplayNameFor(m => m.Telefone1)</dt>
+            <dd class="ficha__valor">@Valor(Model.Telefone1)</dd>
+        </div>
+        <div class="ficha__dado">
+            <dt class="ficha__termo">@Html.DisplayNameFor(m => m.Telefone2)</dt>
+            <dd class="ficha__valor">@Valor(Model.Telefone2)</dd>
+        </div>
+    </dl>
+</article>

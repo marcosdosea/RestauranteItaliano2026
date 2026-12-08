@@ -3383,6 +3383,563 @@ table.tabela-itens thead > tr > th div.dt-column-header .dt-column-title {
   }
 }
 
+/* ---------- Lista simples (mesas e restaurantes): cada cadastro é uma linha do cardápio ---------- */
+
+.lista-simples {
+  max-width: 860px;
+  margin: 0;
+  border-top: 4px double var(--cor-tinta);
+}
+
+.lista-simples > .linha-carta {
+  animation: surgir var(--tempo-longo) var(--curva) both;
+}
+
+.lista-simples > .linha-carta:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.lista-simples > .linha-carta:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.lista-simples > .linha-carta:nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.lista-simples > .linha-carta:nth-child(n + 5) {
+  animation-delay: 160ms;
+}
+
+.lista-simples .linha-carta__conteudo {
+  color: var(--cor-tinta);
+}
+
+/* o código fica no lugar do preço: em itálico, mais claro, para não competir com o nome */
+.linha-carta__codigo {
+  flex: none;
+  font-family: var(--fonte-serifa);
+  font-size: var(--texto-18);
+  font-style: italic;
+  color: var(--cor-tinta-3);
+  white-space: nowrap;
+}
+
+.linha-carta__acoes {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin: 0;
+}
+
+/* ---------- Coluna de código nas tabelas com DataTables (funcionários) ---------- */
+
+.tabela-itens td.tabela-itens__codigo {
+  font-family: var(--fonte-serifa);
+  font-size: var(--texto-18);
+  font-style: italic;
+  color: var(--cor-tinta-3);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Alerta de sucesso dentro da página (conta quitada) ---------- */
+
+.alerta--sucesso {
+  border-color: var(--cor-basilico);
+  background: var(--cor-basilico-fundo);
+  color: var(--cor-basilico-texto);
+}
+
+.selo--livre {
+  border-color: var(--cor-basilico);
+  background: var(--cor-basilico-fundo);
+  color: var(--cor-basilico-texto);
+}
+
+/* ---------- Escolha do restaurante (mapa do salão) ---------- */
+
+.escolha-restaurante {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin: 0;
+}
+
+.escolha-restaurante__rotulo {
+  margin: 0;
+  color: var(--cor-tinta-2);
+}
+
+.escolha-restaurante__campo {
+  flex: 1 1 260px;
+  width: auto;
+  max-width: 440px;
+}
+
+/* ---------- Mapa do salão (CS09): cada mesa é uma plaquinha de reserva ---------- */
+
+.salao {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: var(--espaco-5);
+}
+
+.salao > li {
+  animation: surgir var(--tempo-longo) var(--curva) both;
+}
+
+.salao > li:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.salao > li:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.salao > li:nth-child(n + 4) {
+  animation-delay: 120ms;
+}
+
+.mesa__cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  padding: 20px 22px 22px;
+  border: 1px solid var(--cor-tinta);
+  background: var(--cor-cartao);
+  box-shadow: var(--sombra-papel);
+  transition: border-color var(--tempo-curto) var(--curva), box-shadow var(--tempo-medio) var(--curva);
+}
+
+/* mesa ocupada: a faixa vermelha no topo, como o cartão "reservado" */
+.mesa--ocupada .mesa__cartao {
+  border-top: 6px solid var(--cor-pomodoro);
+}
+
+/* mesa livre: só o contorno pontilhado, sem papel em cima */
+.mesa--livre .mesa__cartao {
+  border-style: dashed;
+  border-color: var(--cor-pontilhado);
+  background: transparent;
+  box-shadow: none;
+}
+
+.mesa__nome {
+  margin: 0;
+  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+  line-height: 1;
+}
+
+.mesa__situacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+}
+
+.mesa__hora {
+  font-family: var(--fonte-serifa);
+  font-size: var(--texto-18);
+  font-style: italic;
+  color: var(--cor-tinta-2);
+}
+
+.mesa__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: auto 0 0;
+}
+
+.mesa__acoes .btn {
+  --bs-btn-padding-x: 1.1rem;
+  min-height: 44px;
+}
+
+/* ---------- Novo pedido (CS10) ---------- */
+
+.edicao__formulario--largo {
+  max-width: 920px;
+}
+
+.pedido-itens .sem-resultado {
+  max-width: none;
+}
+
+.pedido-itens__quantidade {
+  width: 96px;
+  min-height: 44px;
+  text-align: center;
+}
+
+/* ---------- Janela de conferência (<dialog> do novo pedido) ---------- */
+
+.dialogo {
+  width: min(520px, calc(100% - 32px));
+  padding: 26px 28px;
+  border: 1px solid var(--cor-tinta);
+  background: var(--cor-cartao);
+  color: var(--cor-tinta);
+  box-shadow: var(--sombra-erguida);
+}
+
+.dialogo::backdrop {
+  background: rgba(28, 26, 23, 0.45);
+}
+
+.dialogo[open] {
+  animation: surgir var(--tempo-longo) var(--curva);
+}
+
+.dialogo__titulo {
+  margin: 0 0 6px;
+  font-size: var(--texto-36);
+  line-height: 1;
+}
+
+.dialogo__texto {
+  margin: 0 0 14px;
+  color: var(--cor-tinta-2);
+}
+
+.dialogo__lista {
+  margin: 0 0 16px;
+  border-top: 4px double var(--cor-tinta);
+}
+
+.dialogo__item {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--cor-linha);
+  font-family: var(--fonte-serifa);
+  font-size: var(--texto-18);
+}
+
+.dialogo__quantidade {
+  font-family: var(--fonte-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.dialogo__total {
+  margin: 0 0 20px;
+}
+
+/* ---------- Conta da mesa (CS11): a comanda ao lado do pagamento ---------- */
+
+.conta-mesa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 48px 64px;
+}
+
+/* a comanda é um papel com a ponta serrilhada, como o recibo das formas de pagamento */
+.comanda {
+  position: relative;
+  flex: 1 1 380px;
+  min-width: 0;
+  max-width: 540px;
+  margin: 0 0 10px;
+  padding: 24px 26px 28px;
+  background: var(--cor-cartao);
+  box-shadow: var(--sombra-papel);
+  transform: perspective(1000px) rotateX(var(--giro-x, 0deg)) rotateY(var(--giro-y, 0deg));
+}
+
+.comanda::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background:
+    linear-gradient(135deg, var(--cor-cartao) 50%, transparent 50%) 0 0 / 12px 10px repeat-x,
+    linear-gradient(225deg, var(--cor-cartao) 50%, transparent 50%) 0 0 / 12px 10px repeat-x;
+}
+
+.comanda__cabeca {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 4px double var(--cor-tinta);
+}
+
+.comanda__titulo {
+  margin: 0;
+  font-size: var(--texto-36);
+  font-style: italic;
+  line-height: 1;
+}
+
+.comanda__numero {
+  font-family: var(--fonte-serifa);
+  font-size: var(--texto-18);
+  font-style: italic;
+  color: var(--cor-tinta-3);
+}
+
+.comanda__vazia {
+  margin: 18px 0;
+  font-family: var(--fonte-serifa);
+  font-size: 1.1875rem;
+  font-style: italic;
+  color: var(--cor-tinta-2);
+}
+
+.comanda__itens {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+}
+
+.comanda__linha > * {
+  padding: 10px 0;
+  border-bottom: 2px dotted var(--cor-pontilhado);
+  vertical-align: baseline;
+}
+
+.comanda__quantidade {
+  width: 3.5em;
+  padding-right: 8px;
+  color: var(--cor-tinta-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.comanda__item {
+  font-family: var(--fonte-serifa);
+  font-size: 1.25rem;
+  font-weight: 400;
+  text-align: start;
+}
+
+.comanda__unitario {
+  display: block;
+  font-size: var(--texto-14);
+  font-style: italic;
+  color: var(--cor-tinta-3);
+}
+
+.comanda__valor {
+  padding-left: 12px;
+  font-family: var(--fonte-serifa);
+  font-size: 1.25rem;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.comanda__totais {
+  margin: 16px 0 0;
+}
+
+.comanda__total {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 0;
+}
+
+.comanda__total dt {
+  font-weight: 400;
+  color: var(--cor-tinta-2);
+}
+
+.comanda__total dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.comanda__total--conta {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--cor-tinta);
+  font-family: var(--fonte-serifa);
+  font-size: 1.5rem;
+}
+
+.comanda__total--conta dt {
+  color: var(--cor-tinta);
+}
+
+.comanda__total--saldo {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: var(--cor-pomodoro-fundo);
+  color: var(--cor-pomodoro-escuro);
+  font-weight: 700;
+}
+
+.comanda__total--saldo dt {
+  font-weight: 700;
+  color: inherit;
+}
+
+/* carimbo "Pago" na conta quitada; usa rotate e scale para não brigar com o transform da inclinação */
+.comanda__carimbo {
+  position: absolute;
+  right: 24px;
+  bottom: 78px;
+  margin: 0;
+  padding: 4px 14px;
+  border: 4px double var(--cor-basilico);
+  color: var(--cor-basilico);
+  font-family: var(--fonte-texto);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  rotate: -10deg;
+  pointer-events: none;
+  animation: carimbar var(--tempo-longo) var(--curva) 0.3s both;
+}
+
+.pagar {
+  display: flex;
+  flex: 1 1 340px;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  max-width: 520px;
+}
+
+.pagar__titulo {
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 4px double var(--cor-tinta);
+  font-size: var(--texto-36);
+  line-height: 1;
+}
+
+.pagar__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin: 0;
+}
+
+.pagar__subtitulo {
+  margin: 12px 0 0;
+  font-family: var(--fonte-serifa);
+  font-size: 1.625rem;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.pagar__nenhum {
+  margin: 0;
+  font-family: var(--fonte-serifa);
+  font-size: var(--texto-18);
+  font-style: italic;
+  color: var(--cor-tinta-2);
+}
+
+.pagamentos {
+  border-top: 1px solid var(--cor-tinta);
+}
+
+.pagamentos__item {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--cor-linha);
+}
+
+.pagamentos__hora {
+  flex: none;
+  font-size: var(--texto-14);
+  color: var(--cor-tinta-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.pagamentos__forma {
+  font-family: var(--fonte-serifa);
+  font-size: 1.25rem;
+}
+
+.pagamentos__valor {
+  flex: none;
+  font-family: var(--fonte-serifa);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 575.98px) {
+  .salao {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .comanda {
+    padding: 20px 18px 24px;
+  }
+
+  .comanda__carimbo {
+    right: 12px;
+    font-size: 1.25rem;
+  }
+
+  .dialogo {
+    padding: 22px 20px;
+  }
+
+  .linha-carta__acoes {
+    flex-basis: 100%;
+    margin-top: -6px;
+    padding-bottom: 8px;
+  }
+
+  .linha-carta__acoes > li:first-child .acao {
+    padding-left: 0;
+  }
+
+  /* no celular a linha da tabela de funcionários já mostra o nome; o código fica só no desktop */
+  .tabela-itens td.tabela-itens__codigo {
+    display: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lista-simples .linha-carta__conteudo:hover .linha-carta__nome {
+    color: var(--cor-pomodoro);
+  }
+
+  .lista-simples .linha-carta__conteudo:hover .u-pontos {
+    border-color: var(--cor-pomodoro);
+  }
+
+  .mesa--livre .mesa__cartao:hover {
+    border-color: var(--cor-tinta);
+  }
+
+  .mesa--ocupada .mesa__cartao:hover {
+    box-shadow: var(--sombra-erguida);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lista-simples > .linha-carta,
+  .salao > li,
+  .dialogo[open],
+  .comanda__carimbo {
+    animation-name: aparecer !important;
+  }
+
+  .comanda {
+    transform: none !important;
+  }
+}
+
 /* ---------- Movimento: entradas em cascata e animações ---------- */
 
 .u-surge {
