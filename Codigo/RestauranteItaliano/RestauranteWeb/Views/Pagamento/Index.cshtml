@@ -4,7 +4,7 @@
     var conta = Model.Conta;
     var cultura = CultureInfo.GetCultureInfo("pt-BR");
     string Moeda(decimal valor) => valor.ToString("C", cultura);
-    string Numero(decimal valor) => valor.ToString("0.00", CultureInfo.InvariantCulture);
+    static string Numero(decimal valor) => valor.ToString("0.00", CultureInfo.InvariantCulture);
     var itens = conta.Itens.ToList();
     var pagamentos = Model.Pagamentos.ToList();
     ViewData["Title"] = $"Conta · {conta.Mesa}";

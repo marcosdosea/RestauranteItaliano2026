@@ -102,7 +102,7 @@ namespace RestauranteWeb.Controllers
         /// <summary>
         /// Junta a conta, os pagamentos já feitos e o formulário de um novo pagamento
         /// </summary>
-        private ContaViewModel MontarTela(ContaAtendimentoDTO conta, PagamentoViewModel novo)
+        private ContaViewModel MontarTela(ContaAtendimentoDto conta, PagamentoViewModel novo)
         {
             novo.IdAtendimento = conta.IdAtendimento;
 
@@ -123,7 +123,7 @@ namespace RestauranteWeb.Controllers
         /// Manda o recibo para o e-mail informado. Se o envio falhar, o pagamento continua
         /// registrado e a tela avisa que o recibo não foi enviado.
         /// </summary>
-        private async Task EnviarReciboAsync(ContaAtendimentoDTO conta, PagamentoViewModel pagamentoViewModel)
+        private async Task EnviarReciboAsync(ContaAtendimentoDto conta, PagamentoViewModel pagamentoViewModel)
         {
             var email = pagamentoViewModel.EmailRecibo!.Trim();
             var formaPagamento = formaPagamentoService.Get(pagamentoViewModel.IdFormaPagamento ?? 0)?.Nome ?? "—";
@@ -144,7 +144,7 @@ namespace RestauranteWeb.Controllers
             }
         }
 
-        private static string MensagemDoPagamento(decimal valor, ContaAtendimentoDTO? conta)
+        private static string MensagemDoPagamento(decimal valor, ContaAtendimentoDto? conta)
         {
             var pago = valor.ToString("C", CulturaBrasil);
 

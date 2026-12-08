@@ -266,7 +266,7 @@ A solução tem três projetos de teste, no mesmo formato do projeto de referên
 
 Os testes não usam o MySQL, então rodam mesmo sem o banco instalado.
 
-Situação atual: **144 testes, todos aprovados**.
+Situação atual: **211 testes, todos aprovados**.
 
 | Arquivo | Testes | O que cobre |
 |---|---|---|

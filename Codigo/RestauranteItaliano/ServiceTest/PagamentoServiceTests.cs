@@ -17,7 +17,7 @@ public class PagamentoServiceTests
     private DbContextOptions<RestauranteContext> opcoes = null!;
     private IPagamentoService servico = null!;
 
-    private readonly DateTime inicio = new(2026, 12, 8, 12, 0, 0);
+    private readonly DateTime inicio = new(2026, 12, 8, 12, 0, 0, DateTimeKind.Local);
 
     [TestInitialize]
     public void Inicializar()

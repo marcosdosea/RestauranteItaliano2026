@@ -4,7 +4,7 @@ namespace Core.DTO
     /// Um item consumido no atendimento, somando a quantidade de todos os pedidos
     /// que não foram cancelados
     /// </summary>
-    public class ItemContaDTO
+    public class ItemContaDto
     {
         public string Nome { get; set; } = string.Empty;
 

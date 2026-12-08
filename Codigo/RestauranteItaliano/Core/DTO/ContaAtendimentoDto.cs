@@ -3,7 +3,7 @@ namespace Core.DTO
     /// <summary>
     /// Conta de um atendimento: o que foi consumido, os totais e quanto ainda falta pagar
     /// </summary>
-    public class ContaAtendimentoDTO
+    public class ContaAtendimentoDto
     {
         public uint IdAtendimento { get; set; }
 
@@ -20,7 +20,7 @@ namespace Core.DTO
         /// </summary>
         public string Status { get; set; } = string.Empty;
 
-        public IEnumerable<ItemContaDTO> Itens { get; set; } = new List<ItemContaDTO>();
+        public IEnumerable<ItemContaDto> Itens { get; set; } = new List<ItemContaDto>();
 
         /// <summary>Soma dos itens consumidos</summary>
         public decimal Subtotal { get; set; }

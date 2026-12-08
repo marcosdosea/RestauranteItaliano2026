@@ -35,7 +35,7 @@ public class PagamentoControllerTests
 
         pagamentoServiceMock
             .Setup(service => service.GetConta(999))
-            .Returns((ContaAtendimentoDTO?)null);
+            .Returns((ContaAtendimentoDto?)null);
 
         pagamentoServiceMock
             .Setup(service => service.GetByAtendimento(IdAtendimento))
@@ -47,7 +47,7 @@ public class PagamentoControllerTests
                     IdAtendimento = IdAtendimento,
                     IdFormaPagamento = 2,
                     Valor = 30m,
-                    DataHora = new DateTime(2026, 12, 8, 13, 0, 0),
+                    DataHora = new DateTime(2026, 12, 8, 13, 0, 0, DateTimeKind.Local),
                     IdFormaPagamentoNavigation = new Formapagamento { Id = 2, Nome = "Pix" }
                 }
             });
@@ -243,17 +243,17 @@ public class PagamentoControllerTests
         };
     }
 
-    private static ContaAtendimentoDTO ObterConta(decimal totalPago)
+    private static ContaAtendimentoDto ObterConta(decimal totalPago)
     {
-        return new ContaAtendimentoDTO
+        return new ContaAtendimentoDto
         {
             IdAtendimento = IdAtendimento,
             IdRestaurante = 1,
             Mesa = "Mesa 4",
             Restaurante = "Trattoria Bella Napoli",
-            Inicio = new DateTime(2026, 12, 8, 12, 0, 0),
+            Inicio = new DateTime(2026, 12, 8, 12, 0, 0, DateTimeKind.Local),
             Status = "I",
-            Itens = new List<ItemContaDTO>
+            Itens = new List<ItemContaDto>
             {
                 new() { Nome = "Lasanha à bolonhesa", Quantidade = 2, PrecoUnitario = 50m }
             },
