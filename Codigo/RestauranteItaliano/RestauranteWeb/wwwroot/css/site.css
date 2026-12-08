@@ -3786,11 +3786,14 @@ table.tabela-itens thead > tr > th div.dt-column-header .dt-column-title {
 }
 
 /* carimbo "Pago" na conta quitada; usa rotate e scale para não brigar com o transform da inclinação */
+/* fica no meio da linha, no espaço vazio entre os rótulos e os valores */
 .comanda__carimbo {
   position: absolute;
-  right: 24px;
+  left: 0;
+  right: 0;
   bottom: 78px;
-  margin: 0;
+  width: fit-content;
+  margin: 0 auto;
   padding: 4px 14px;
   border: 4px double var(--cor-basilico);
   color: var(--cor-basilico);
@@ -3885,8 +3888,8 @@ table.tabela-itens thead > tr > th div.dt-column-header .dt-column-title {
   }
 
   .comanda__carimbo {
-    right: 12px;
-    font-size: 1.25rem;
+    padding: 2px 8px;
+    font-size: 1rem;
   }
 
   .dialogo {
