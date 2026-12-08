@@ -130,12 +130,12 @@ namespace Service
         /// </summary>
         /// <param name="idAtendimento">Código do atendimento</param>
         /// <returns>A conta, ou nulo quando o atendimento não existe</returns>
-        public ContaAtendimentoDto? GetConta(uint idAtendimento)
+        public ContaAtendimentoDTO? GetConta(uint idAtendimento)
         {
             var conta = context.Atendimentos
                 .AsNoTracking()
                 .Where(a => a.Id == idAtendimento)
-                .Select(a => new ContaAtendimentoDto
+                .Select(a => new ContaAtendimentoDTO
                 {
                     IdAtendimento = a.Id,
                     IdRestaurante = a.IdMesaNavigation.IdRestaurante,
@@ -155,7 +155,7 @@ namespace Service
             conta.Itens = ItensConsumidos(idAtendimento)
                 .GroupBy(i => new { i.IdItemCardapio, i.IdItemCardapioNavigation.Nome, i.IdItemCardapioNavigation.Preco })
                 .OrderBy(grupo => grupo.Key.Nome)
-                .Select(grupo => new ItemContaDto
+                .Select(grupo => new ItemContaDTO
                 {
                     Nome = grupo.Key.Nome,
                     PrecoUnitario = grupo.Key.Preco ?? 0m,

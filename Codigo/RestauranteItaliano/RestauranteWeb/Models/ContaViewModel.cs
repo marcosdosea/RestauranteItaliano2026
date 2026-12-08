@@ -9,7 +9,7 @@ namespace RestauranteWeb.Models
     /// </summary>
     public class ContaViewModel
     {
-        public ContaAtendimentoDto Conta { get; set; } = new();
+        public ContaAtendimentoDTO Conta { get; set; } = new();
 
         public IEnumerable<PagamentoViewModel> Pagamentos { get; set; } = new List<PagamentoViewModel>();
 

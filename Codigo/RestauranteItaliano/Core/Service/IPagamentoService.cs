@@ -7,6 +7,6 @@ namespace Core.Service
         uint Create(Pagamento pagamento);
         IEnumerable<Pagamento> GetByAtendimento(uint idAtendimento);
         decimal GetTotalPago(uint idAtendimento);
-        ContaAtendimentoDto? GetConta(uint idAtendimento);
+        ContaAtendimentoDTO? GetConta(uint idAtendimento);
     }
 }

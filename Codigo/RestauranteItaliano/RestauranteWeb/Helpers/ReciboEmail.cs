@@ -15,7 +15,7 @@ namespace RestauranteWeb.Helpers
         private static readonly CultureInfo CulturaBrasil = CultureInfo.GetCultureInfo("pt-BR");
 
         /// <summary>Assunto do e-mail do recibo</summary>
-        public static string Assunto(ContaAtendimentoDto conta)
+        public static string Assunto(ContaAtendimentoDTO conta)
         {
             ArgumentNullException.ThrowIfNull(conta);
             return $"Recibo do pagamento · {conta.Restaurante} · {conta.Mesa}";
@@ -25,7 +25,7 @@ namespace RestauranteWeb.Helpers
         /// Corpo do recibo em HTML: os itens da conta, os totais, o pagamento feito agora
         /// e quanto ainda falta pagar. Os textos vindos do banco são codificados.
         /// </summary>
-        public static string Corpo(ContaAtendimentoDto conta, string formaPagamento, decimal valorPago, DateTime dataHora)
+        public static string Corpo(ContaAtendimentoDTO conta, string formaPagamento, decimal valorPago, DateTime dataHora)
         {
             ArgumentNullException.ThrowIfNull(conta);
 
