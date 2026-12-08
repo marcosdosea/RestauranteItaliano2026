@@ -12,13 +12,9 @@
         <span class="ficha__grupo">@Model.NomeTipoRestaurante</span>
         <span class="ficha__codigo">código @Model.Id</span>
     </header>
-    <p class="prato">
-        <span class="prato__link">
-            <span class="prato__texto">
-                <span class="prato__nome" id="ficha-nome">@Model.Nome</span>
-            </span>
-        </span>
-    </p>
+    <div class="linha-carta">
+        <h2 class="linha-carta__nome" id="ficha-nome">@Model.Nome</h2>
+    </div>
     <dl class="ficha__dados">
         <div class="ficha__dado">
             <dt class="ficha__termo">@Html.DisplayNameFor(m => m.Cnpj)</dt>

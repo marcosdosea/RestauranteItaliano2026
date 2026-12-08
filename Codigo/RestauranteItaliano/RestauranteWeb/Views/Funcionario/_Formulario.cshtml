@@ -1,0 +1,69 @@
+@model RestauranteWeb.Models.FuncionarioViewModel
+
+<p class="campo campo--serifa campo--obrigatorio">
+    <label class="campo__rotulo" asp-for="Nome"></label>
+    <input class="form-control" asp-for="Nome" placeholder="Ex.: Giovanna Ferraz" autocomplete="off" aria-describedby="Nome-ajuda">
+    <small class="campo__ajuda" id="Nome-ajuda">Como o funcionário aparece no sistema. Entre 3 e 45 caracteres.</small>
+    <span class="campo__erro text-danger" asp-validation-for="Nome"></span>
+</p>
+
+<p class="campo campo--metade campo--obrigatorio">
+    <label class="campo__rotulo" asp-for="Cpf"></label>
+    <input class="form-control" asp-for="Cpf" placeholder="00000000000" inputmode="numeric" maxlength="11" autocomplete="off" aria-describedby="Cpf-ajuda">
+    <small class="campo__ajuda" id="Cpf-ajuda">Só os 11 números, sem pontos nem traço.</small>
+    <span class="campo__erro text-danger" asp-validation-for="Cpf"></span>
+</p>
+<p class="campo campo--metade campo--obrigatorio">
+    <label class="campo__rotulo" asp-for="IdTipoFuncionario"></label>
+    <select class="form-select" asp-for="IdTipoFuncionario" asp-items="Model.TiposFuncionario">
+        <option value="">Selecione…</option>
+    </select>
+    <span class="campo__erro text-danger" asp-validation-for="IdTipoFuncionario"></span>
+</p>
+
+<p class="campo campo--obrigatorio">
+    <label class="campo__rotulo" asp-for="IdRestaurante"></label>
+    <select class="form-select" asp-for="IdRestaurante" asp-items="Model.Restaurantes">
+        <option value="">Selecione…</option>
+    </select>
+    <span class="campo__erro text-danger" asp-validation-for="IdRestaurante"></span>
+</p>
+
+<p class="campo campo--metade">
+    <label class="campo__rotulo" asp-for="Cep"></label>
+    <input class="form-control" asp-for="Cep" placeholder="00000000" inputmode="numeric" maxlength="8" autocomplete="off">
+    <span class="campo__erro text-danger" asp-validation-for="Cep"></span>
+</p>
+<p class="campo campo--metade">
+    <label class="campo__rotulo" asp-for="Bairro"></label>
+    <input class="form-control" asp-for="Bairro" autocomplete="off">
+    <span class="campo__erro text-danger" asp-validation-for="Bairro"></span>
+</p>
+
+<p class="campo">
+    <label class="campo__rotulo" asp-for="Rua"></label>
+    <input class="form-control" asp-for="Rua" placeholder="Rua, avenida e número" autocomplete="off">
+    <span class="campo__erro text-danger" asp-validation-for="Rua"></span>
+</p>
+
+<p class="campo campo--metade">
+    <label class="campo__rotulo" asp-for="Cidade"></label>
+    <input class="form-control" asp-for="Cidade" autocomplete="off">
+    <span class="campo__erro text-danger" asp-validation-for="Cidade"></span>
+</p>
+<p class="campo campo--metade">
+    <label class="campo__rotulo" asp-for="Estado"></label>
+    <input class="form-control" asp-for="Estado" placeholder="SE" maxlength="2" autocomplete="off">
+    <span class="campo__erro text-danger" asp-validation-for="Estado"></span>
+</p>
+
+<p class="campo campo--metade">
+    <label class="campo__rotulo" asp-for="Telefone1"></label>
+    <input class="form-control" asp-for="Telefone1" placeholder="7932221111" inputmode="tel" maxlength="10" autocomplete="off">
+    <span class="campo__erro text-danger" asp-validation-for="Telefone1"></span>
+</p>
+<p class="campo campo--metade">
+    <label class="campo__rotulo" asp-for="Telefone2"></label>
+    <input class="form-control" asp-for="Telefone2" placeholder="79999991111" inputmode="tel" maxlength="11" autocomplete="off">
+    <span class="campo__erro text-danger" asp-validation-for="Telefone2"></span>
+</p>

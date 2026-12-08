@@ -21,8 +21,8 @@ Além do site, uma **Web API** publica o cardápio e as formas de pagamento para
 | **CS07** – Manter Itens do Cardápio | Cadastra os itens oferecidos pelo restaurante | ✅ Concluído | [José Matheus](https://github.com/jmatheus-dev) |
 | **CS08** – Manter Mesas do Restaurante | Cadastra as mesas gerenciadas pelo restaurante | ✅ Concluído | [KaiDark0](https://github.com/KaiDark0) |
 | **CS09** – Iniciar Atendimento | Abre o atendimento de uma mesa e registra os pedidos | ✅ Concluído | [luansnta](https://github.com/luansnta) |
-| **CS10** – Manter Pedido | Registra os itens pedidos durante o atendimento | ⏳ Pendente | — |
-| **CS11** – Fazer Pagamento de um Atendimento | Registra pagamentos parciais ou totais da conta | ⏳ Pendente | — |
+| **CS10** – Manter Pedido | Registra os itens pedidos durante o atendimento | ✅ Concluído | [EduBarbosa01](https://github.com/EduBarbosa01) |
+| **CS11** – Fazer Pagamento de um Atendimento | Registra pagamentos parciais ou totais da conta, com recibo por e-mail | ✅ Concluído | [José Matheus](https://github.com/jmatheus-dev) |
 | **CS12** – Finalizar o Atendimento | Encerra o atendimento depois que a conta é paga | ⏳ Pendente | — |
 
 > Os requisitos completos estão em [`Requisitos/`](Requisitos) e o modelo do banco em [`AnaliseProjeto/`](AnaliseProjeto).
@@ -52,6 +52,9 @@ Os cadastros com poucos campos viram objetos da trattoria, com busca, prévia ao
 | Tipos de restaurante | Rua da trattoria, com fachadas, toldos listrados e janelas | O toldo abre e as janelas acendem |
 | Formas de pagamento | Recibos de caixa com ponta serrilhada e código de barras | O recibo se endireita e se ergue; na exclusão aparece "Cancelado" |
 
+- **Mapa do salão:** cada mesa é uma plaquinha de reserva. A mesa ocupada ganha a faixa vermelha no topo, a hora em que o atendimento começou e os atalhos para registrar pedido e ver a conta; a livre fica só com o contorno pontilhado e o botão para iniciar o atendimento.
+- **Conta da mesa (CS11):** a conta aparece como uma comanda de papel com a ponta serrilhada: os itens consumidos (somando todos os pedidos que não foram cancelados), o subtotal, o serviço de 10%, o total, o que já foi pago e o que falta. Ao lado fica o pagamento, que pode ser parcial ou total, com a forma de pagamento e o valor já preenchido com o que falta. Quando a conta é quitada, a comanda recebe o carimbo "Pago".
+- **Recibo por e-mail:** se o cliente quiser, basta informar o e-mail dele no pagamento. O sistema envia o recibo com os itens, os totais, o valor pago e o que ainda falta, no mesmo visual do cardápio. Se o envio falhar, o pagamento continua registrado e a tela avisa.
 - **Movimento:** todas as animações seguem um ritmo único, definido no `:root` do CSS (`--tempo-curto`, `--tempo-medio`, `--tempo-longo`, `--curva` e `--curva-dupla`), e animam só `transform` e `opacity`. Para quem pediu menos movimento, tudo fica parado.
 - **Erros:** um filtro global (`Filter/CustomExceptionFilter.cs`) leva qualquer erro que escape dos controllers para a tela de erro, com uma mensagem em português. Erros do MySQL são traduzidos pelo número (por exemplo, 1451: registro vinculado a outros dados).
 - **Celular:** todas as telas se adaptam a telas pequenas, e as ações ficam sempre visíveis em telas de toque.
@@ -72,6 +75,8 @@ Os ícones são desenhados uma única vez em `Views/Shared/_Icones.cshtml`. Cada
 - Bootstrap 5 e jQuery Validation (validação no navegador)
 - [DataTables](https://datatables.net/) 3.1.5 nas listas com muitos registros (busca, ordenação e paginação no servidor)
 - [Swagger](https://github.com/domaindrivendev/Swashbuckle.AspNetCore) (Swashbuckle) para documentar e testar a Web API
+- [SonarAnalyzer.CSharp](https://www.nuget.org/packages/SonarAnalyzer.CSharp), as regras do SonarQube/SonarCloud rodando no próprio build (`Directory.Build.props`)
+- `IEmailSender` do ASP.NET Core Identity e `SmtpClient` para o envio do recibo por e-mail, como no projeto de referência
 - [MSTest](https://learn.microsoft.com/dotnet/core/testing/unit-testing-mstest-intro), [Moq](https://github.com/devlooped/moq) e o provedor **InMemory** do Entity Framework Core nos testes unitários
 
 ---
@@ -203,6 +208,19 @@ dotnet run
 
 A API usa a mesma string de conexão, em `RestauranteAPI/appsettings.json`, e por linha de comando fica em `http://localhost:5160/swagger`.
 
+### 6. Configure o envio do recibo por e-mail (opcional)
+
+O recibo usa o servidor SMTP da seção `Smtp` do `RestauranteWeb/appsettings.json`. O usuário e a senha **não** vão para o repositório: guarde os seus com o *user secrets* do .NET (no Gmail, use uma [senha de app](https://myaccount.google.com/apppasswords)):
+
+```bash
+cd Codigo/RestauranteItaliano/RestauranteWeb
+dotnet user-secrets set "Smtp:From" "seu.email@gmail.com"
+dotnet user-secrets set "Smtp:Username" "seu.email@gmail.com"
+dotnet user-secrets set "Smtp:Password" "sua senha de app"
+```
+
+Sem essa configuração, o pagamento funciona normalmente e só o recibo deixa de ser enviado (a tela avisa).
+
 ### Dados para testar a aplicação
 
 Enquanto o CS05 (Restaurantes) não estiver pronto, cadastre um restaurante direto no banco para poder criar itens do cardápio:
@@ -248,15 +266,17 @@ A solução tem três projetos de teste, no mesmo formato do projeto de referên
 
 Os testes não usam o MySQL, então rodam mesmo sem o banco instalado.
 
-Situação atual: **144 testes, todos aprovados**.
+Situação atual: **211 testes, todos aprovados**.
 
 | Arquivo | Testes | O que cobre |
 |---|---|---|
 | `ServiceTest/FormaPagamentoServiceTests.cs` | 13 | Cadastro, edição, exclusão e consultas; nome repetido; exclusão bloqueada quando a forma já foi usada em um pagamento |
 | `ServiceTest/ItemCardapioServiceTests.cs` | 27 | Cadastro, edição, exclusão e consultas; grupo ou restaurante inexistente; nome repetido no mesmo restaurante; item já pedido; marcar em falta e disponível; página do DataTables (busca, filtro por grupo, ordenação e paginação) |
+| `ServiceTest/PagamentoServiceTests.cs` | 17 | Conta do atendimento (itens somados sem os pedidos cancelados, serviço de 10%, total, pago e saldo); pagamento parcial e total; valor zero, negativo, com mais de dois dígitos nos centavos ou maior que o saldo; atendimento inexistente ou encerrado; forma de pagamento inexistente; conta sem pedidos ou já paga |
 | `ServiceTest/ResumoServiceTests.cs` | 4 | Números da página inicial: itens ativos, disponíveis e em falta, grupos com mais itens e quantidade de cada cadastro |
 | `RestauranteWebTest/Controllers/FormaPagamentoControllerTests.cs` | 17 | Todas as ações do controller, avisos de sucesso, erros do serviço e páginas inexistentes (404) |
 | `RestauranteWebTest/Controllers/ItemCardapioControllerTests.cs` | 21 | Todas as ações do controller, incluindo a página em JSON para o DataTables, listas do formulário, aviso de erro ao marcar em falta e páginas inexistentes (404) |
+| `RestauranteWebTest/Controllers/PagamentoControllerTests.cs` | 9 | Tela da conta, pagamento registrado, recibo enviado, falha no envio do recibo sem perder o pagamento, erro do serviço, dados inválidos e atendimento inexistente (404) |
 | `RestauranteWebTest/Controllers/HomeControllerTests.cs` | 3 | Resumo da página inicial e funcionamento com o banco fora do ar |
 | `RestauranteWebTest/Filter/CustomExceptionFilterTests.cs` | 8 | Tela de erro com a mensagem certa para erro inesperado, regra de negócio e erros do MySQL |
 | `RestauranteWebTest/Models/GravurasTests.cs` | 18 | Gravura certa para cada grupo do cardápio, pelas palavras-chave do nome |
@@ -276,6 +296,10 @@ dotnet test
 
 Os métodos seguem o nome `Metodo_QuandoCondicao_DeveResultado` e são divididos em `// Arrange`, `// Act` e `// Assert`.
 
+### Análise estática
+
+O arquivo `Codigo/RestauranteItaliano/Directory.Build.props` liga o **SonarAnalyzer.CSharp** em todos os projetos. As regras do SonarQube/SonarCloud rodam a cada compilação e os avisos aparecem na **Lista de Erros** do Visual Studio com o código `Sxxxx` (por exemplo, `S1118`). Antes de abrir um Pull Request, compile a solução e confira se o seu código não deixou nenhum aviso novo.
+
 ---
 
 ## 🤝 Como contribuir
@@ -290,7 +314,7 @@ Os métodos seguem o nome `Metodo_QuandoCondicao_DeveResultado` e são divididos
    - registro do serviço no `Program.cs` com `AddTransient` e entrada no mapa do sistema (`Models/Navegacao.cs`), que alimenta o menu e a página inicial;
    - em listas com muitos registros que o usuário precisa consultar ou ordenar, use o DataTables com `GetDataPage` (veja o CS07);
    - testes do serviço em `ServiceTest` e do controller em `RestauranteWebTest`.
-4. Compile e rode os testes antes de enviar.
+4. Compile, confira os avisos do SonarAnalyzer e rode os testes antes de enviar.
 5. Antes do commit, confira na lista de alterações que não há arquivos das pastas `bin/` e `obj/`. Elas são geradas pela compilação e já estão no `.gitignore`.
 6. Faça commits no padrão `feat: implementa CS05 - Manter Restaurante`.
 7. Envie a branch e abra um **Pull Request** para a `main`, descrevendo o que mudou.

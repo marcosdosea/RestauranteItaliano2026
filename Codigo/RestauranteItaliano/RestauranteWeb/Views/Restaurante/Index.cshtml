@@ -7,7 +7,7 @@
 <header class="titulo-pagina">
     <hgroup class="titulo-pagina__texto">
         <p class="u-rotulo">Capítulo · Configurações</p>
-        <h1 class="titulo-pagina__titulo">Restaurantes<span class="u-acento">.</span></h1>
+        <h1 class="titulo-pagina__titulo">Restaurantes</h1>
         @if (restaurantes.Any())
         {
             <p class="titulo-pagina__resumo">@restaurantes.Count @(restaurantes.Count == 1 ? "restaurante cadastrado" : "restaurantes cadastrados")</p>
@@ -35,22 +35,22 @@ else
         @foreach (var item in restaurantes)
         {
             var local = string.Join(" · ", new[] { item.NomeTipoRestaurante, item.Cidade }.Where(texto => !string.IsNullOrWhiteSpace(texto)));
-            <li class="prato" id="restaurante-@item.Id">
-                <a class="prato__link" asp-action="Details" asp-route-id="@item.Id">
-                    <span class="prato__texto">
-                        <span class="prato__nome">@Html.DisplayFor(modelItem => item.Nome)</span>
+            <li class="linha-carta" id="restaurante-@item.Id">
+                <a class="linha-carta__conteudo" asp-action="Details" asp-route-id="@item.Id">
+                    <span class="linha-carta__texto">
+                        <span class="linha-carta__nome">@Html.DisplayFor(modelItem => item.Nome)</span>
                         @if (local.Length > 0)
                         {
-                            <span class="prato__detalhe">@local</span>
+                            <span class="linha-carta__detalhe">@local</span>
                         }
                     </span>
                     <span class="u-pontos" aria-hidden="true"></span>
-                    <span class="prato__codigo">@Html.DisplayNameFor(model => model.Id) @Html.DisplayFor(modelItem => item.Id)</span>
+                    <span class="linha-carta__codigo">@Html.DisplayNameFor(model => model.Id) @Html.DisplayFor(modelItem => item.Id)</span>
                 </a>
-                <ul class="prato__acoes u-lista-limpa">
-                    <li><a class="prato__acao" asp-action="Edit" asp-route-id="@item.Id" aria-label="Editar @item.Nome">Editar</a></li>
-                    <li><a class="prato__acao prato__acao--perigo" asp-action="Delete" asp-route-id="@item.Id" aria-label="Excluir @item.Nome">Excluir</a></li>
-                </ul>
+                <menu class="linha-carta__acoes u-lista-limpa">
+                    <li><a class="acao" asp-action="Edit" asp-route-id="@item.Id" aria-label="Editar @item.Nome">Editar</a></li>
+                    <li><a class="acao acao--perigo" asp-action="Delete" asp-route-id="@item.Id" aria-label="Excluir @item.Nome">Excluir</a></li>
+                </menu>
             </li>
         }
     </ul>

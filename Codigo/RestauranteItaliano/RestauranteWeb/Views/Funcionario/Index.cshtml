@@ -1,76 +1,53 @@
-@section Estilos {
-    <style>
-        .dt-search label {
-    margin-right: 12px;
-        }
-    </style>
-}
 @{
     ViewData["Title"] = "Funcionários";
 }
 
-<h1>Funcionários</h1>
+@section Estilos {
+    <link rel="stylesheet" href="~/lib/datatables.net/datatables.min.css">
+}
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Novo Funcionário</a>
-</p>
+<header class="titulo-pagina">
+    <hgroup class="titulo-pagina__texto">
+        <p class="u-rotulo">Capítulo · Equipe</p>
+        <h1 class="titulo-pagina__titulo">Funcionários</h1>
+        <p class="titulo-pagina__resumo" aria-live="polite" data-resumo-funcionarios></p>
+    </hgroup>
+    <a class="btn btn--tinta" asp-action="Create">
+        <svg class="icone" aria-hidden="true"><use href="#icone-mais"></use></svg>
+        Novo funcionário
+    </a>
+</header>
 
-<table id="tabelaFuncionarios" class="table">
+<search class="ferramentas">
+    <label class="busca">
+        <svg class="icone" aria-hidden="true"><use href="#icone-busca"></use></svg>
+        <span class="visually-hidden">Buscar funcionário pelo nome, CPF, tipo ou restaurante</span>
+        <input class="busca__campo" type="search" placeholder="Buscar por nome, CPF, função ou restaurante…" autocomplete="off" data-busca-funcionarios>
+    </label>
+</search>
+
+@* rotas usadas pelo js/funcionarios.js *@
+<table class="tabela-itens" id="tabela-funcionarios"
+       data-url="@Url.Action("GetDataPage")"
+       data-url-detalhes="@Url.Action("Details")"
+       data-url-editar="@Url.Action("Edit")"
+       data-url-excluir="@Url.Action("Delete")"
+       data-idioma="@Url.Content("~/lib/datatables.net/pt-BR.json")">
+    <caption class="visually-hidden">Funcionários, com busca, ordenação e paginação</caption>
     <thead>
         <tr>
-            <th>Código</th>
-            <th>Nome</th>
-            <th>CPF</th>
-            <th>Tipo de Funcionário</th>
-            <th>Restaurante</th>
-            <th>Ações</th>
+            <th scope="col">Código</th>
+            <th scope="col">Nome</th>
+            <th scope="col">CPF</th>
+            <th scope="col">Função</th>
+            <th scope="col">Restaurante</th>
+            <th scope="col"><span class="visually-hidden">Ações</span></th>
         </tr>
     </thead>
+    <tbody></tbody>
 </table>
 
 @section Scripts {
-    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.min.js"></script>
-
-    <script>
-        $(document).ready(function () {
-            $('#tabelaFuncionarios').DataTable({
-                processing: true,
-                serverSide: true,
-
-                pageLength: 10,
-                lengthChange: false,
-
-                ajax: {
-                    url: '@Url.Action("GetDataPage", "Funcionario")',
-                    type: 'POST'
-                },
-
-                columns: [
-                    { data: 'id' },
-                    { data: 'nome' },
-                    { data: 'cpf' },
-                    { data: 'nomeTipoFuncionario' },
-                    { data: 'nomeRestaurante' },
-                    {
-                        data: 'id',
-                        orderable: false,
-                        searchable: false,
-                        render: function (id) {
-                            return `
-                                <a href="/Funcionario/Edit/${id}">Editar</a> |
-                                <a href="/Funcionario/Details/${id}">Detalhes</a> |
-                                <a href="/Funcionario/Delete/${id}">Deletar</a>
-                            `;
-                        }
-                    }
-                ],
-
-                order: [[0, 'asc']],
-
-                language: {
-                    url: 'https://cdn.datatables.net/plug-ins/2.3.2/i18n/pt-BR.json'
-                }
-            });
-        });
-    </script>
+    <script src="~/lib/datatables.net/datatables.min.js"></script>
+    <script src="~/js/funcionarios.js" asp-append-version="true"></script>
 }

@@ -1,5 +1,4 @@
-using Core;
-using System.Collections.Generic;
+using Core.DTO;
 
 namespace Core.Service
 {
@@ -8,5 +7,6 @@ namespace Core.Service
         uint Create(Pagamento pagamento);
         IEnumerable<Pagamento> GetByAtendimento(uint idAtendimento);
         decimal GetTotalPago(uint idAtendimento);
+        ContaAtendimentoDTO? GetConta(uint idAtendimento);
     }
 }

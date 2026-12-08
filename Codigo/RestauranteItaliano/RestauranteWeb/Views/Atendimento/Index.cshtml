@@ -1,132 +1,97 @@
 ﻿@model RestauranteWeb.Models.AtendimentoViewModel
-
+@using System.Globalization
 @{
     ViewData["Title"] = "Mapa do salão";
+    var cultura = CultureInfo.GetCultureInfo("pt-BR");
+    var ocupadas = Model.Mesas.Count(m => m.Ocupada);
+    var resumo = Model.IdRestaurante.HasValue && Model.Mesas.Count > 0
+        ? $"{ocupadas} de {Model.Mesas.Count} mesas ocupadas"
+        : "Abra atendimentos, registre pedidos e receba as contas.";
 }
 
 <header class="titulo-pagina">
     <hgroup class="titulo-pagina__texto">
+        <p class="u-rotulo">Capítulo · Salão</p>
         <h1 class="titulo-pagina__titulo">Mapa do salão</h1>
-        <p class="titulo-pagina__resumo">
-            Consulte as mesas, inicie atendimentos e registre pedidos.
-        </p>
+        <p class="titulo-pagina__resumo">@resumo</p>
     </hgroup>
 </header>
 
-<form asp-action="Index"
-      method="get"
-      class="d-flex flex-column flex-md-row align-items-md-end gap-3 mb-4">
-
-    <div class="flex-grow-1">
-        <label asp-for="IdRestaurante" class="form-label">
-            Restaurante
-        </label>
-
-        <select asp-for="IdRestaurante"
-                asp-items="Model.Restaurantes"
-                class="form-select"
-                required>
-            <option value="">Selecione um restaurante</option>
+<search class="ferramentas">
+    <form class="escolha-restaurante" asp-action="Index" method="get">
+        <label class="escolha-restaurante__rotulo u-rotulo" asp-for="IdRestaurante">Restaurante</label>
+        <select class="form-select escolha-restaurante__campo" asp-for="IdRestaurante" asp-items="Model.Restaurantes" required>
+            <option value="">Selecione um restaurante…</option>
         </select>
-    </div>
-
-    <button type="submit" class="btn btn--tinta">
-        Ver mesas
-    </button>
-</form>
+        <button class="btn btn--tinta" type="submit">Ver mesas</button>
+    </form>
+</search>
 
 @if (!Model.IdRestaurante.HasValue)
 {
     <section class="vazio" aria-labelledby="selecione-restaurante">
-        <h2 class="vazio__titulo" id="selecione-restaurante">
-            Selecione um restaurante
-        </h2>
-        <p class="vazio__texto">
-            Escolha um restaurante para consultar as mesas do salão.
-        </p>
+        <h2 class="vazio__titulo" id="selecione-restaurante">Escolha um restaurante.</h2>
+        <p class="vazio__texto">O mapa mostra as mesas do restaurante escolhido: quais estão livres, quais estão ocupadas e desde quando.</p>
     </section>
 }
 else if (Model.Mesas.Count == 0)
 {
     <section class="vazio" aria-labelledby="nenhuma-mesa">
-        <h2 class="vazio__titulo" id="nenhuma-mesa">
-            Nenhuma mesa cadastrada
-        </h2>
-        <p class="vazio__texto">
-            Este restaurante ainda não tem mesas cadastradas.
+        <h2 class="vazio__titulo" id="nenhuma-mesa">Nenhuma mesa cadastrada.</h2>
+        <p class="vazio__texto">Este restaurante ainda não tem mesas. Cadastre as mesas do salão para abrir atendimentos.</p>
+        <p class="grupo-botoes">
+            <a class="btn btn--tinta" asp-controller="Mesa" asp-action="Create">Cadastrar mesa</a>
         </p>
     </section>
 }
 else
 {
-    <section aria-label="Mesas do restaurante selecionado">
-        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
-            @foreach (var mesa in Model.Mesas)
-            {
-                <div class="col">
-                    <article class="card h-100">
-                        <div class="card-body">
-                            <h2 class="card-title h4" id="mesa-@mesa.IdMesa">
-                                @mesa.Identificacao
-                            </h2>
-
-                            @if (mesa.Ocupada)
+    <ul class="salao u-lista-limpa" aria-label="Mesas do restaurante">
+        @foreach (var mesa in Model.Mesas)
+        {
+            <li class="mesa @(mesa.Ocupada ? "mesa--ocupada" : "mesa--livre")">
+                <article class="mesa__cartao" aria-labelledby="mesa-@mesa.IdMesa">
+                    <h2 class="mesa__nome" id="mesa-@mesa.IdMesa">@mesa.Identificacao</h2>
+                    @if (mesa.Ocupada)
+                    {
+                        <p class="mesa__situacao">
+                            <span class="selo">Ocupada</span>
+                            @if (mesa.InicioAtendimento.HasValue)
                             {
-                                <p>
-                                    <span class="badge text-bg-secondary">
-                                        Ocupada
-                                    </span>
-                                </p>
-
-                                @if (mesa.InicioAtendimento.HasValue)
-                                {
-                                    <p class="card-text">
-                                        Atendimento iniciado em
-                                        <time datetime="@(mesa.InicioAtendimento.Value.ToString("O"))">
-                                            @(mesa.InicioAtendimento.Value.ToString("dd/MM/yyyy 'às' HH:mm"))
-                                        </time>
-                                    </p>
-                                }
-
-                                @if (mesa.IdAtendimento.HasValue)
-                                {
-                                    <a asp-controller="Pedido"
-                                       asp-action="Create"
-                                       asp-route-idAtendimento="@mesa.IdAtendimento.Value"
-                                       asp-route-idRestaurante="@Model.IdRestaurante.Value"
-                                       class="btn btn--tinta">
-                                        Registrar pedido
+                                <span class="mesa__hora">
+                                    desde
+                                    <time datetime="@mesa.InicioAtendimento.Value.ToString("s", CultureInfo.InvariantCulture)">@mesa.InicioAtendimento.Value.ToString("HH:mm", cultura)</time>
+                                </span>
+                            }
+                        </p>
+                        @if (mesa.IdAtendimento.HasValue)
+                        {
+                            <menu class="mesa__acoes u-lista-limpa">
+                                <li>
+                                    <a class="btn btn--tinta" asp-controller="Pedido" asp-action="Create" asp-route-idAtendimento="@mesa.IdAtendimento.Value" asp-route-idRestaurante="@Model.IdRestaurante.Value">
+                                        <svg class="icone" aria-hidden="true"><use href="#icone-mais"></use></svg>
+                                        Pedido
                                     </a>
-                                }
-                            }
-                            else
-                            {
-                                <p>
-                                    <span class="badge text-bg-success">
-                                        Livre
-                                    </span>
-                                </p>
-
-                                <form asp-action="Iniciar"
-                                      method="post"
-                                      asp-antiforgery="true">
-                                    <input type="hidden"
-                                           name="idMesa"
-                                           value="@mesa.IdMesa" />
-
-                                    <input type="hidden"
-                                           name="idRestaurante"
-                                           value="@Model.IdRestaurante.Value" />
-
-                                    <button type="submit" class="btn btn--tinta">
-                                        Iniciar atendimento
-                                    </button>
-                                </form>
-                            }
-                        </div>
-                    </article>
-                </div>
-            }
-        </div>
-    </section>
+                                </li>
+                                <li>
+                                    <a class="btn btn--contorno" asp-controller="Pagamento" asp-action="Index" asp-route-idAtendimento="@mesa.IdAtendimento.Value" aria-label="Ver a conta da @mesa.Identificacao">Conta</a>
+                                </li>
+                            </menu>
+                        }
+                    }
+                    else
+                    {
+                        <p class="mesa__situacao">
+                            <span class="selo selo--livre">Livre</span>
+                        </p>
+                        <form class="mesa__acoes" asp-action="Iniciar" method="post">
+                            <input type="hidden" name="idMesa" value="@mesa.IdMesa">
+                            <input type="hidden" name="idRestaurante" value="@Model.IdRestaurante.Value">
+                            <button class="btn btn--contorno" type="submit" aria-label="Iniciar atendimento na @mesa.Identificacao">Iniciar atendimento</button>
+                        </form>
+                    }
+                </article>
+            </li>
+        }
+    </ul>
 }

@@ -4,7 +4,9 @@ using Core.Service;
 using Mapster;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using RestauranteWeb.Filter;
+using RestauranteWeb.Helpers;
 using Service;
 
 namespace RestauranteWeb
@@ -51,6 +53,10 @@ namespace RestauranteWeb
             builder.Services.AddTransient<IPedidoService, PedidoService>();
             builder.Services.AddTransient<IMesaService, MesaService>();
             builder.Services.AddTransient<IFuncionarioService, FuncionarioService>();
+            builder.Services.AddTransient<IPagamentoService, PagamentoService>();
+
+            // Envio de e-mail (recibo do pagamento), como no projeto Biblioteca do professor
+            builder.Services.AddTransient<IEmailSender, EmailSender>();
 
             // Configuração do Mapster
             builder.Services.AddMapster();

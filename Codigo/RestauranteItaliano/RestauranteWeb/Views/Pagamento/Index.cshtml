@@ -1,0 +1,195 @@
+@model RestauranteWeb.Models.ContaViewModel
+@using System.Globalization
+@{
+    var conta = Model.Conta;
+    var cultura = CultureInfo.GetCultureInfo("pt-BR");
+    string Moeda(decimal valor) => valor.ToString("C", cultura);
+    static string Numero(decimal valor) => valor.ToString("0.00", CultureInfo.InvariantCulture);
+    var itens = conta.Itens.ToList();
+    var pagamentos = Model.Pagamentos.ToList();
+    ViewData["Title"] = $"Conta · {conta.Mesa}";
+}
+
+<header class="titulo-pagina titulo-pagina--empilhado">
+    <a class="link-voltar" asp-controller="Atendimento" asp-action="Index" asp-route-idRestaurante="@conta.IdRestaurante">
+        <svg class="icone" aria-hidden="true"><use href="#icone-voltar"></use></svg>
+        Voltar para o mapa do salão
+    </a>
+    <hgroup class="titulo-pagina__texto">
+        <p class="u-rotulo">Capítulo · Pagamentos</p>
+        <h1 class="titulo-pagina__titulo">Conta da @conta.Mesa</h1>
+        <p class="titulo-pagina__resumo">
+            @conta.Restaurante · aberta em
+            <time datetime="@conta.Inicio.ToString("s", CultureInfo.InvariantCulture)">@conta.Inicio.ToString("dd/MM 'às' HH:mm", cultura)</time>
+        </p>
+    </hgroup>
+</header>
+
+<div class="conta-mesa">
+    <article class="comanda" aria-labelledby="comanda-titulo" data-inclinar>
+        <header class="comanda__cabeca">
+            <h2 class="comanda__titulo" id="comanda-titulo">Il conto</h2>
+            <span class="comanda__numero">atendimento nº @conta.IdAtendimento.ToString("000", cultura)</span>
+        </header>
+
+        @if (itens.Count == 0)
+        {
+            <p class="comanda__vazia">Nenhum pedido registrado ainda. A conta começa no primeiro pedido.</p>
+        }
+        else
+        {
+            <table class="comanda__itens">
+                <caption class="visually-hidden">Itens consumidos no atendimento</caption>
+                <thead class="visually-hidden">
+                    <tr>
+                        <th scope="col">Quantidade</th>
+                        <th scope="col">Item</th>
+                        <th scope="col">Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in itens)
+                    {
+                        <tr class="comanda__linha">
+                            <td class="comanda__quantidade">@item.Quantidade.ToString("0.##", cultura)×</td>
+                            <th class="comanda__item" scope="row">
+                                @item.Nome
+                                <span class="comanda__unitario">@Moeda(item.PrecoUnitario) cada</span>
+                            </th>
+                            <td class="comanda__valor"><data value="@Numero(item.Total)">@Moeda(item.Total)</data></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <dl class="comanda__totais">
+            <div class="comanda__total">
+                <dt>Subtotal</dt>
+                <dd><data value="@Numero(conta.Subtotal)">@Moeda(conta.Subtotal)</data></dd>
+            </div>
+            <div class="comanda__total">
+                <dt>Serviço (10%)</dt>
+                <dd><data value="@Numero(conta.TaxaServico)">@Moeda(conta.TaxaServico)</data></dd>
+            </div>
+            @if (conta.Desconto > 0m)
+            {
+                <div class="comanda__total">
+                    <dt>Desconto</dt>
+                    <dd><data value="@Numero(-conta.Desconto)">−@Moeda(conta.Desconto)</data></dd>
+                </div>
+            }
+            <div class="comanda__total comanda__total--conta">
+                <dt>Total da conta</dt>
+                <dd><data value="@Numero(conta.Total)">@Moeda(conta.Total)</data></dd>
+            </div>
+            <div class="comanda__total">
+                <dt>Já pago</dt>
+                <dd><data value="@Numero(conta.TotalPago)">@Moeda(conta.TotalPago)</data></dd>
+            </div>
+            <div class="comanda__total comanda__total--saldo">
+                <dt>Falta pagar</dt>
+                <dd><data value="@Numero(conta.Saldo)">@Moeda(conta.Saldo)</data></dd>
+            </div>
+        </dl>
+
+        @if (conta.Quitada)
+        {
+            <p class="comanda__carimbo" aria-hidden="true">Pago</p>
+        }
+    </article>
+
+    <section class="pagar" aria-labelledby="pagar-titulo">
+        <h2 class="pagar__titulo" id="pagar-titulo">Pagamento</h2>
+
+        @if (Model.AceitaPagamento)
+        {
+            <form class="pagar__formulario" asp-action="Create" method="post" data-travar-envio>
+                <input type="hidden" asp-for="Novo.IdAtendimento">
+                <div asp-validation-summary="ModelOnly" class="alerta alerta--erro" role="alert"></div>
+
+                <p class="campo campo--obrigatorio">
+                    <label class="campo__rotulo" asp-for="Novo.IdFormaPagamento"></label>
+                    <select class="form-select" asp-for="Novo.IdFormaPagamento" asp-items="Model.FormasPagamento">
+                        <option value="">Selecione…</option>
+                    </select>
+                    <span class="campo__erro text-danger" asp-validation-for="Novo.IdFormaPagamento"></span>
+                </p>
+
+                <p class="campo campo--obrigatorio">
+                    <label class="campo__rotulo" asp-for="Novo.Valor"></label>
+                    <span class="input-group">
+                        <span class="input-group-text" aria-hidden="true">R$</span>
+                        <input class="form-control" asp-for="Novo.Valor" placeholder="0,00" inputmode="decimal" aria-describedby="Valor-ajuda">
+                    </span>
+                    <small class="campo__ajuda" id="Valor-ajuda">Pode ser só uma parte: falta pagar @Moeda(conta.Saldo). Use vírgula nos centavos.</small>
+                    <span class="campo__erro text-danger" asp-validation-for="Novo.Valor"></span>
+                </p>
+
+                <p class="campo">
+                    <label class="campo__rotulo" asp-for="Novo.EmailRecibo"></label>
+                    <input class="form-control" asp-for="Novo.EmailRecibo" type="email" placeholder="cliente@exemplo.com" autocomplete="off" aria-describedby="Email-ajuda">
+                    <small class="campo__ajuda" id="Email-ajuda">Opcional. Se o cliente quiser, o recibo deste pagamento vai para o e-mail dele.</small>
+                    <span class="campo__erro text-danger" asp-validation-for="Novo.EmailRecibo"></span>
+                </p>
+
+                <p class="grupo-botoes">
+                    <button class="btn btn--tinta" type="submit">
+                        <svg class="icone" aria-hidden="true"><use href="#icone-confirmar"></use></svg>
+                        Registrar pagamento
+                    </button>
+                </p>
+            </form>
+        }
+        else if (conta.Quitada)
+        {
+            <p class="alerta alerta--sucesso">
+                <svg class="icone icone--grande" aria-hidden="true"><use href="#icone-confirmar"></use></svg>
+                <span><strong>Conta quitada.</strong> Tudo o que a mesa consumiu já foi pago.</span>
+            </p>
+        }
+        else if (!conta.EmAndamento)
+        {
+            <p class="alerta">
+                <svg class="icone icone--grande" aria-hidden="true"><use href="#icone-atencao"></use></svg>
+                <span>Este atendimento já foi encerrado e não recebe novos pagamentos.</span>
+            </p>
+        }
+        else
+        {
+            <p class="alerta">
+                <svg class="icone icone--grande" aria-hidden="true"><use href="#icone-atencao"></use></svg>
+                <span>A conta ainda está zerada. Registre um pedido para a mesa antes de receber o pagamento.</span>
+            </p>
+            <p class="grupo-botoes">
+                <a class="btn btn--tinta" asp-controller="Pedido" asp-action="Create" asp-route-idAtendimento="@conta.IdAtendimento" asp-route-idRestaurante="@conta.IdRestaurante">Registrar pedido</a>
+            </p>
+        }
+
+        <h3 class="pagar__subtitulo">Pagamentos feitos</h3>
+        @if (pagamentos.Count == 0)
+        {
+            <p class="pagar__nenhum">Nenhum pagamento ainda.</p>
+        }
+        else
+        {
+            <ol class="pagamentos u-lista-limpa">
+                @foreach (var pagamento in pagamentos)
+                {
+                    <li class="pagamentos__item">
+                        <time class="pagamentos__hora" datetime="@(pagamento.DataHora?.ToString("s", CultureInfo.InvariantCulture))">@(pagamento.DataHora?.ToString("HH:mm", cultura))</time>
+                        <span class="pagamentos__forma">@pagamento.NomeFormaPagamento</span>
+                        <span class="u-pontos" aria-hidden="true"></span>
+                        <data class="pagamentos__valor" value="@Numero(pagamento.Valor ?? 0m)">@Moeda(pagamento.Valor ?? 0m)</data>
+                    </li>
+                }
+            </ol>
+        }
+    </section>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
