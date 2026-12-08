@@ -23,7 +23,7 @@ namespace RestauranteWeb.Helpers
 
         /// <summary>
         /// Corpo do recibo em HTML: os itens da conta, os totais, o pagamento feito agora
-        /// e quanto ainda falta pagar. Todo texto vindo do banco é codificado.
+        /// e quanto ainda falta pagar. Os textos vindos do banco são codificados.
         /// </summary>
         public static string Corpo(ContaAtendimentoDTO conta, string formaPagamento, decimal valorPago, DateTime dataHora)
         {
