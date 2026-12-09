@@ -40,11 +40,15 @@ namespace RestauranteWeb
                 mensagens.SetNonPropertyValueMustBeANumberAccessor(() => "O campo deve ser um número.");
                 mensagens.SetUnknownValueIsInvalidAccessor(campo => $"O valor informado para o campo {campo} é inválido.");
             });
-            
+
+            var connectionString = builder.Configuration.GetConnectionString("RestauranteConnection") 
+                ?? throw new InvalidOperationException("Conexão com o banco de dados não foi possível. Favor entrar em contato com o Administrador.");
+
             builder.Services.AddDbContext<RestauranteContext>(options =>
+                options.UseMySQL(connectionString));
+
+            builder.Services.AddDbContext<IdentityContext>(options =>
                 options.UseMySQL(builder.Configuration.GetConnectionString("RestauranteConnection") ?? throw new InvalidOperationException("Conexão com o banco de dados não foi possível. Favor entrar em contato com o Administrador.")));
-            
-            var connectionString = builder.Configuration.GetConnectionString("RestauranteConnection") ?? throw new InvalidOperationException("Conexão com o banco de dados não foi possível. Favor entrar em contato com o Administrador.");
 
             builder.Services.AddDefaultIdentity<UsuarioIdentity>(options =>
             {
