@@ -61,5 +61,24 @@ namespace RestauranteWeb.Controllers
             }
             return RedirectToAction(nameof(Index), new { idRestaurante });
         }
+
+        // POST: Atendimento/Finalizar
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Finalizar(uint idAtendimento, uint idRestaurante)
+        {
+            try
+            {
+                atendimentoService.Finalizar(idAtendimento);
+                TempData["Mensagem"] = "Atendimento finalizado. A mesa está livre.";
+            }
+            catch (ServiceException ex)
+            {
+                // volta para a conta, onde dá para ver o que ainda falta
+                TempData["Erro"] = ex.Message;
+                return RedirectToAction(nameof(PagamentoController.Index), "Pagamento", new { idAtendimento });
+            }
+            return RedirectToAction(nameof(Index), new { idRestaurante });
+        }
     }
 }

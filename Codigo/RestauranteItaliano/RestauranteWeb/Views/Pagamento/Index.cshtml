@@ -147,6 +147,23 @@
                 <svg class="icone icone--grande" aria-hidden="true"><use href="#icone-confirmar"></use></svg>
                 <span><strong>Conta quitada.</strong> Tudo o que a mesa consumiu já foi pago.</span>
             </p>
+            @if (conta.EmAndamento)
+            {
+                <form asp-controller="Atendimento" asp-action="Finalizar" method="post" data-travar-envio>
+                    <input type="hidden" name="idAtendimento" value="@conta.IdAtendimento">
+                    <input type="hidden" name="idRestaurante" value="@conta.IdRestaurante">
+                    <p class="grupo-botoes">
+                        <button class="btn btn--tinta" type="submit">
+                            <svg class="icone" aria-hidden="true"><use href="#icone-confirmar"></use></svg>
+                            Finalizar atendimento
+                        </button>
+                    </p>
+                </form>
+            }
+            else
+            {
+                <p class="pagar__nenhum">Atendimento finalizado.</p>
+            }
         }
         else if (!conta.EmAndamento)
         {

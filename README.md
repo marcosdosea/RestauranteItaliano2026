@@ -23,7 +23,7 @@ Além do site, uma **Web API** publica o cardápio e as formas de pagamento para
 | **CS09** – Iniciar Atendimento | Abre o atendimento de uma mesa e registra os pedidos | ✅ Concluído | [luansnta](https://github.com/luansnta) |
 | **CS10** – Manter Pedido | Registra os itens pedidos durante o atendimento | ✅ Concluído | [EduBarbosa01](https://github.com/EduBarbosa01) |
 | **CS11** – Fazer Pagamento de um Atendimento | Registra pagamentos parciais ou totais da conta, com recibo por e-mail | ✅ Concluído | [José Matheus](https://github.com/jmatheus-dev) |
-| **CS12** – Finalizar o Atendimento | Encerra o atendimento depois que a conta é paga | ⏳ Pendente | — |
+| **CS12** – Finalizar o Atendimento | Encerra o atendimento depois que a conta é paga e libera a mesa | ✅ Concluído | [KaiDark0](https://github.com/KaiDark0) |
 
 > Os requisitos completos estão em [`Requisitos/`](Requisitos) e o modelo do banco em [`AnaliseProjeto/`](AnaliseProjeto).
 
@@ -54,6 +54,7 @@ Os cadastros com poucos campos viram objetos da trattoria, com busca, prévia ao
 
 - **Mapa do salão:** cada mesa é uma plaquinha de reserva. A mesa ocupada ganha a faixa vermelha no topo, a hora em que o atendimento começou e os atalhos para registrar pedido e ver a conta; a livre fica só com o contorno pontilhado e o botão para iniciar o atendimento.
 - **Conta da mesa (CS11):** a conta aparece como uma comanda de papel com a ponta serrilhada: os itens consumidos (somando todos os pedidos que não foram cancelados), o subtotal, o serviço de 10%, o total, o que já foi pago e o que falta. Ao lado fica o pagamento, que pode ser parcial ou total, com a forma de pagamento e o valor já preenchido com o que falta. Quando a conta é quitada, a comanda recebe o carimbo "Pago".
+- **Finalizar o atendimento (CS12):** com a conta quitada, aparece o botão "Finalizar atendimento". O atendimento é encerrado com a hora do fim e os totais, e a mesa volta a ficar livre no mapa do salão.
 - **Recibo por e-mail:** se o cliente quiser, basta informar o e-mail dele no pagamento. O sistema envia o recibo com os itens, os totais, o valor pago e o que ainda falta, no mesmo visual do cardápio. Se o envio falhar, o pagamento continua registrado e a tela avisa.
 - **Movimento:** todas as animações seguem um ritmo único, definido no `:root` do CSS (`--tempo-curto`, `--tempo-medio`, `--tempo-longo`, `--curva` e `--curva-dupla`), e animam só `transform` e `opacity`. Para quem pediu menos movimento, tudo fica parado.
 - **Erros:** um filtro global (`Filter/CustomExceptionFilter.cs`) leva qualquer erro que escape dos controllers para a tela de erro, com uma mensagem em português. Erros do MySQL são traduzidos pelo número (por exemplo, 1451: registro vinculado a outros dados).
@@ -266,14 +267,16 @@ A solução tem três projetos de teste, no mesmo formato do projeto de referên
 
 Os testes não usam o MySQL, então rodam mesmo sem o banco instalado.
 
-Situação atual: **211 testes, todos aprovados**.
+Situação atual: **219 testes**.
 
 | Arquivo | Testes | O que cobre |
 |---|---|---|
+| `ServiceTest/AtendimentoServiceTests.cs` | 12 | Mapa de mesas e abertura do atendimento; finalização com a conta quitada, mesa liberada, pagamento parcial, atendimento sem pedidos, inexistente ou já encerrado |
 | `ServiceTest/FormaPagamentoServiceTests.cs` | 13 | Cadastro, edição, exclusão e consultas; nome repetido; exclusão bloqueada quando a forma já foi usada em um pagamento |
 | `ServiceTest/ItemCardapioServiceTests.cs` | 27 | Cadastro, edição, exclusão e consultas; grupo ou restaurante inexistente; nome repetido no mesmo restaurante; item já pedido; marcar em falta e disponível; página do DataTables (busca, filtro por grupo, ordenação e paginação) |
 | `ServiceTest/PagamentoServiceTests.cs` | 17 | Conta do atendimento (itens somados sem os pedidos cancelados, serviço de 10%, total, pago e saldo); pagamento parcial e total; valor zero, negativo, com mais de dois dígitos nos centavos ou maior que o saldo; atendimento inexistente ou encerrado; forma de pagamento inexistente; conta sem pedidos ou já paga |
 | `ServiceTest/ResumoServiceTests.cs` | 4 | Números da página inicial: itens ativos, disponíveis e em falta, grupos com mais itens e quantidade de cada cadastro |
+| `RestauranteWebTest/Controllers/AtendimentoControllerTests.cs` | 2 | Finalização do atendimento: aviso de sucesso e erro do serviço |
 | `RestauranteWebTest/Controllers/FormaPagamentoControllerTests.cs` | 17 | Todas as ações do controller, avisos de sucesso, erros do serviço e páginas inexistentes (404) |
 | `RestauranteWebTest/Controllers/ItemCardapioControllerTests.cs` | 21 | Todas as ações do controller, incluindo a página em JSON para o DataTables, listas do formulário, aviso de erro ao marcar em falta e páginas inexistentes (404) |
 | `RestauranteWebTest/Controllers/PagamentoControllerTests.cs` | 9 | Tela da conta, pagamento registrado, recibo enviado, falha no envio do recibo sem perder o pagamento, erro do serviço, dados inválidos e atendimento inexistente (404) |
