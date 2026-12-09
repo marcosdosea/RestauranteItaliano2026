@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using RestauranteWeb.Helpers;
 using RestauranteWeb.Mapper;
 using RestauranteWeb.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace RestauranteWeb.Controllers
 {
@@ -15,6 +16,7 @@ namespace RestauranteWeb.Controllers
     /// CS11 – Fazer pagamento de um atendimento: mostra a conta da mesa, registra
     /// pagamentos parciais ou totais e envia o recibo por e-mail quando o cliente pede.
     /// </summary>
+    [Authorize]
     public class PagamentoController : Controller
     {
         private static readonly CultureInfo CulturaBrasil = CultureInfo.GetCultureInfo("pt-BR");

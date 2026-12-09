@@ -3,9 +3,11 @@ using Core.Service;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using RestauranteWeb.Models;
 using RestauranteWeb.Mapper;
+using Microsoft.AspNetCore.Authorization;
 
 namespace RestauranteWeb.Controllers
 {
+    [Authorize]
     public class RestauranteController : Controller
     {
         private readonly IRestauranteService restauranteService;

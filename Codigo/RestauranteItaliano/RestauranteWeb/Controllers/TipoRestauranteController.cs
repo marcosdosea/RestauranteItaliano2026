@@ -4,9 +4,11 @@ using MapsterMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RestauranteWeb.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace RestauranteWeb.Controllers
 {
+    [Authorize]
     public class TipoRestauranteController : Controller
     {
         private readonly ITipoRestauranteService _service;

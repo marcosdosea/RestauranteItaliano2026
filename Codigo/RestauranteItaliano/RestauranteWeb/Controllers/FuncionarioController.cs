@@ -4,9 +4,11 @@ using Core.Service;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Core.Datatables;
+using Microsoft.AspNetCore.Authorization;
 
 namespace RestauranteWeb.Controllers
 {
+    [Authorize]
     public class FuncionarioController : Controller
     {
         private readonly IFuncionarioService funcionarioService;
