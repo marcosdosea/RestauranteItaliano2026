@@ -2,16 +2,21 @@
 using Core.Service;
 using Core.DTO;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 
 namespace Service
 {
     public class AtendimentoService : IAtendimentoService
     {
-        private readonly RestauranteContext context;
+        private static readonly CultureInfo CulturaBrasil = CultureInfo.GetCultureInfo("pt-BR");
 
-        public AtendimentoService(RestauranteContext context)
+        private readonly RestauranteContext context;
+        private readonly IPagamentoService pagamentoService;
+
+        public AtendimentoService(RestauranteContext context, IPagamentoService pagamentoService)
         {
             this.context = context;
+            this.pagamentoService = pagamentoService;
         }
 
         /// <summary>
@@ -87,6 +92,49 @@ namespace Service
             context.SaveChanges();
 
             return atendimento.Id;
+        }
+
+        /// <summary>
+        /// CS12 – Finaliza um atendimento em andamento cuja conta já foi totalmente paga.
+        /// A partir daí a mesa fica livre para um novo atendimento.
+        /// </summary>
+        /// <param name="idAtendimento">Código do atendimento</param>
+        /// <exception cref="ServiceException">Quando o atendimento não pode ser finalizado</exception>
+        public void Finalizar(uint idAtendimento)
+        {
+            var atendimento = context.Atendimentos
+                .FirstOrDefault(a => a.Id == idAtendimento)
+                ?? throw new ServiceException("Atendimento não encontrado.");
+
+            if (atendimento.Status != "I")
+            {
+                throw new ServiceException(
+                    "Só é possível finalizar um atendimento que ainda está em andamento.");
+            }
+
+            // a conta é a mesma calculada na tela de pagamento (CS11)
+            var conta = pagamentoService.GetConta(idAtendimento)!;
+
+            if (conta.Total <= 0m)
+            {
+                throw new ServiceException(
+                    "Este atendimento ainda não tem uma conta para ser paga.");
+            }
+
+            if (!conta.Quitada)
+            {
+                throw new ServiceException(
+                    $"Ainda falta pagar {conta.Saldo.ToString("C", CulturaBrasil)} para finalizar o atendimento.");
+            }
+
+            // um pedido cancelado depois do pagamento muda a conta, então os totais são gravados de novo
+            atendimento.TotalConta = conta.Subtotal;
+            atendimento.TotalServico = conta.TaxaServico;
+            atendimento.Total = conta.Total;
+            atendimento.DataHoraFim = DateTime.Now;
+            atendimento.Status = "F";
+
+            context.SaveChanges();
         }
     }
 }
