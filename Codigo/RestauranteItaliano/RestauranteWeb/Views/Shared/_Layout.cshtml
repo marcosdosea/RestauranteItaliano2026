@@ -48,6 +48,19 @@
                     </li>
                 }
             </ul>
+
+             @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-area="Identity" asp-page="/Account/Logout" method="post">
+                        <button type="submit">Sair</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-area="Identity" asp-page="/Account/Login">Entrar</a>
+                    <a asp-area="Identity" asp-page="/Account/Register">Criar Acesso</a>
+                }
+
         </nav>
 
         @if (capituloAtual != null)

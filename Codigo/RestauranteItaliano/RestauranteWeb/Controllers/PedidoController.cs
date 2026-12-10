@@ -3,9 +3,11 @@ using Core.Service;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using RestauranteWeb.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace RestauranteWeb.Controllers
 {
+    [Authorize]
     public class PedidoController : Controller
     {
         private readonly IPedidoService pedidoService;

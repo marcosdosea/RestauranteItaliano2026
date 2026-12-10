@@ -4,9 +4,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using RestauranteWeb.Mapper;
 using RestauranteWeb.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace RestauranteWeb.Controllers
 {
+    [Authorize]
     public class ItemCardapioController : Controller
     {
         private readonly IItemCardapioService itemCardapioService;

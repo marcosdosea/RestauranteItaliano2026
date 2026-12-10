@@ -2,9 +2,11 @@
 using Microsoft.AspNetCore.Mvc;
 using RestauranteWeb.Models;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Authorization;
 
 namespace RestauranteWeb.Controllers
 {
+    [Authorize]
     public class AtendimentoController : Controller
     {
         private readonly IAtendimentoService atendimentoService;

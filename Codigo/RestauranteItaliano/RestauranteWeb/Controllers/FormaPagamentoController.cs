@@ -2,9 +2,11 @@ using Core.Service;
 using Microsoft.AspNetCore.Mvc;
 using RestauranteWeb.Mapper;
 using RestauranteWeb.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace RestauranteWeb.Controllers
 {
+    [Authorize]
     public class FormaPagamentoController : Controller
     {
         private readonly IFormaPagamentoService formaPagamentoService;

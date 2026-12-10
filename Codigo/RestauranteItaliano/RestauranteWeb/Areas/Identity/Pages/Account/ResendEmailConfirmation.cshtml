@@ -1,0 +1,37 @@
+@page
+@model ResendEmailConfirmationModel
+@{
+    ViewData["Title"] = "Reenviar confirmação";
+}
+
+@section Estilos {
+    <link rel="stylesheet" href="~/css/acesso.css" asp-append-version="true">
+}
+
+<section class="acesso">
+    <header class="titulo-pagina titulo-pagina--empilhado">
+        <hgroup class="titulo-pagina__texto">
+            <h1 class="titulo-pagina__titulo">Reenviar confirmação</h1>
+            <p class="titulo-pagina__resumo">Informe o e-mail do cadastro para receber um novo link.</p>
+        </hgroup>
+    </header>
+
+    <form class="acesso__formulario" method="post" data-travar-envio>
+        <div asp-validation-summary="All" class="acesso__erro text-danger" role="alert"></div>
+
+        <p class="campo campo--obrigatorio">
+            <label class="campo__rotulo" asp-for="Input.Email"></label>
+            <input class="form-control" asp-for="Input.Email" autocomplete="username" placeholder="nome@exemplo.com">
+            <span class="campo__erro text-danger" asp-validation-for="Input.Email"></span>
+        </p>
+
+        <p class="grupo-botoes">
+            <button class="btn btn--tinta" type="submit">Reenviar</button>
+            <a class="btn btn--contorno" asp-page="./Login">Voltar ao login</a>
+        </p>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

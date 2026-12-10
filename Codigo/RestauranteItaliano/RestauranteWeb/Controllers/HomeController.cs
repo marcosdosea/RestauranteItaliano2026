@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Mvc;
 using RestauranteWeb.Models;
 using System.Diagnostics;
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 
 namespace RestauranteWeb.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
         private readonly IResumoService resumoService;
@@ -78,6 +80,7 @@ namespace RestauranteWeb.Controllers
             return View();
         }
 
+        [AllowAnonymous]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {

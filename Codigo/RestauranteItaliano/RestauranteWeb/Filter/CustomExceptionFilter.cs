@@ -24,7 +24,7 @@ namespace RestauranteWeb.Filter
         public void OnException(ExceptionContext context)
         {
             var exception = context.Exception;
-            var result = new ViewResult { ViewName = "Error" };
+            var result = new ViewResult { ViewName = "/Views/Shared/Error.cshtml" };
             result.ViewData = new ViewDataDictionary(modelMetadataProvider, context.ModelState);
 
             result.ViewData["ErrorMessage"] = ObterMensagem(exception);

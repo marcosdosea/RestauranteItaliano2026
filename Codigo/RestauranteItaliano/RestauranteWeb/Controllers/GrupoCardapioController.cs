@@ -3,9 +3,11 @@ using Core.Service;
 using MapsterMapper;
 using Microsoft.AspNetCore.Mvc;
 using RestauranteWeb.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace RestauranteWeb.Controllers
 {
+    [Authorize]
     public class GrupoCardapioController : Controller
     {
         private readonly IGrupoCardapioService _service;

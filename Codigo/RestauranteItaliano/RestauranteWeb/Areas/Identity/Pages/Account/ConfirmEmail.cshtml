@@ -1,0 +1,24 @@
+@page
+@model ConfirmEmailModel
+@{
+    ViewData["Title"] = "Confirmação de e-mail";
+}
+
+@section Estilos {
+    <link rel="stylesheet" href="~/css/acesso.css" asp-append-version="true">
+}
+
+<section class="acesso">
+    <header class="titulo-pagina titulo-pagina--empilhado">
+        <hgroup class="titulo-pagina__texto">
+            <h1 class="titulo-pagina__titulo">Confirmação de e-mail</h1>
+        </hgroup>
+    </header>
+
+    <div class="acesso__formulario">
+        <p>@Model.StatusMessage</p>
+        <p class="acesso__links">
+            <a asp-page="./Login">Ir para o login</a>
+        </p>
+    </div>
+</section>

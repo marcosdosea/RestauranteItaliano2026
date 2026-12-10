@@ -8,6 +8,9 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using RestauranteWeb.Filter;
 using RestauranteWeb.Helpers;
 using Service;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+using RestauranteWeb.Areas.Identity.Data;
 
 namespace RestauranteWeb
 {
@@ -37,10 +40,42 @@ namespace RestauranteWeb
                 mensagens.SetNonPropertyValueMustBeANumberAccessor(() => "O campo deve ser um número.");
                 mensagens.SetUnknownValueIsInvalidAccessor(campo => $"O valor informado para o campo {campo} é inválido.");
             });
-            
+
+            var connectionString = builder.Configuration.GetConnectionString("RestauranteConnection") 
+                ?? throw new InvalidOperationException("Conexão com o banco de dados não foi possível. Favor entrar em contato com o Administrador.");
+
             builder.Services.AddDbContext<RestauranteContext>(options =>
+                options.UseMySQL(connectionString));
+
+            builder.Services.AddDbContext<IdentityContext>(options =>
                 options.UseMySQL(builder.Configuration.GetConnectionString("RestauranteConnection") ?? throw new InvalidOperationException("Conexão com o banco de dados não foi possível. Favor entrar em contato com o Administrador.")));
-            
+
+            builder.Services.AddDefaultIdentity<UsuarioIdentity>(options =>
+            {
+                //SignIn settings
+                options.SignIn.RequireConfirmedEmail = true;
+                options.SignIn.RequireConfirmedAccount = true;
+
+                //Password settings
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = false;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Password.RequireUppercase = false;
+                options.Password.RequiredLength = 6;
+
+                //Default User settings
+                options.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+";
+                options.User.RequireUniqueEmail = true;
+
+                //Default lockout settings
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.AllowedForNewUsers = true;
+            })
+                .AddRoles<IdentityRole>()
+                .AddErrorDescriber<IdentityErrorDescriberPtBr>()
+                .AddEntityFrameworkStores<IdentityContext>();
+
             // Serviços de aplicação
             builder.Services.AddTransient<ITipoRestauranteService, TipoRestauranteService>();
             builder.Services.AddTransient<ITipoFuncionario, TipoFuncionarioService>();
@@ -84,9 +119,12 @@ namespace RestauranteWeb
 
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
-            app.MapStaticAssets();
+            app.MapRazorPages();
+
+            app.MapStaticAssets().AllowAnonymous();
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")
