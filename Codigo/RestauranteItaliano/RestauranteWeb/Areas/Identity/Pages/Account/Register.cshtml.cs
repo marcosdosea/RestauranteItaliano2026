@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
 using RestauranteWeb.Areas.Identity.Data;
+using RestauranteWeb.Helpers;
 
 namespace RestauranteWeb.Areas.Identity.Pages.Account;
 
@@ -132,7 +133,7 @@ public class RegisterModel : PageModel
                     protocol: Request.Scheme)!;
 
                 await _emailSender.SendEmailAsync(Input.Email, "Confirme seu e-mail",
-                    $"Por favor, confirme seu e-mail <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicando aqui</a>.");
+                    EmailTemplate.ConfirmacaoDeEmail(callbackUrl));
 
                 if (_userManager.Options.SignIn.RequireConfirmedAccount)
                 {
