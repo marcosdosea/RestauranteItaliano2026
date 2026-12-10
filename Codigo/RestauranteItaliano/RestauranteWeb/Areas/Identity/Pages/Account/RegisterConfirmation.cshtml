@@ -1,0 +1,26 @@
+@page
+@model RegisterConfirmationModel
+@{
+    ViewData["Title"] = "Confirme seu e-mail";
+}
+
+@section Estilos {
+    <link rel="stylesheet" href="~/css/acesso.css" asp-append-version="true">
+}
+
+<section class="acesso">
+    <header class="titulo-pagina titulo-pagina--empilhado">
+        <hgroup class="titulo-pagina__texto">
+            <h1 class="titulo-pagina__titulo">Confirme seu e-mail</h1>
+            <p class="titulo-pagina__resumo">Falta só um passo para liberar o seu acesso.</p>
+        </hgroup>
+    </header>
+
+    <div class="acesso__formulario">
+        <p>Enviamos um link de confirmação para o e-mail cadastrado. Abra a mensagem e clique no link; depois, entre com a sua senha.</p>
+        <p class="acesso__links">
+            <a asp-page="./Login">Ir para o login</a>
+            <a asp-page="./ResendEmailConfirmation">Não recebi o e-mail</a>
+        </p>
+    </div>
+</section>

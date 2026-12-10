@@ -54,7 +54,7 @@ namespace RestauranteWeb
             {
                 //SignIn settings
                 options.SignIn.RequireConfirmedEmail = true;
-                options.SignIn.RequireConfirmedAccount = false;
+                options.SignIn.RequireConfirmedAccount = true;
 
                 //Password settings
                 options.Password.RequireDigit = true;
@@ -73,6 +73,7 @@ namespace RestauranteWeb
                 options.Lockout.AllowedForNewUsers = true;
             })
                 .AddRoles<IdentityRole>()
+                .AddErrorDescriber<IdentityErrorDescriberPtBr>()
                 .AddEntityFrameworkStores<IdentityContext>();
 
             // Serviços de aplicação

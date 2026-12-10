@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Mail;
 using Microsoft.AspNetCore.Identity.UI.Services;
+using System.Text.RegularExpressions;
 
 namespace RestauranteWeb.Helpers
 {
@@ -15,10 +16,14 @@ namespace RestauranteWeb.Helpers
         private const int PortaPadrao = 587;
 
         private readonly IConfiguration configuration;
+        private readonly ILogger<EmailSender> logger;
+        private readonly IHostEnvironment ambiente;
 
-        public EmailSender(IConfiguration configuration)
+        public EmailSender(IConfiguration configuration, ILogger<EmailSender> logger, IHostEnvironment ambiente)
         {
             this.configuration = configuration;
+            this.logger = logger;
+            this.ambiente = ambiente;
         }
 
         /// <summary>
@@ -29,6 +34,19 @@ namespace RestauranteWeb.Helpers
         {
             var servidor = configuration["Smtp:Host"];
             var remetente = configuration["Smtp:From"];
+            var usuario = configuration["Smtp:Username"];
+            
+            logger.LogInformation("E-mail para {Email} | assunto: {Assunto} | Host={Host} From={From} Username={Usuario} SenhaPreenchida={Senha}",
+                email, subject, servidor, remetente, usuario, !string.IsNullOrWhiteSpace(configuration["Smtp:Password"]));
+
+            if (ambiente.IsDevelopment())
+            {
+                var link = Regex.Match(htmlMessage, "href=['\"]([^'\"]+)['\"]");
+                if (link.Success)
+                {
+                    logger.LogWarning("LINK DO E-MAIL (somente Development): {link}", WebUtility.HtmlEncode(link.Groups[1].Value));
+                }
+            }
 
             if (string.IsNullOrWhiteSpace(servidor) || string.IsNullOrWhiteSpace(remetente))
             {
@@ -39,22 +57,30 @@ namespace RestauranteWeb.Helpers
                 ? portaConfigurada
                 : PortaPadrao;
 
-            using var mensagem = new MailMessage
+            try
             {
-                From = new MailAddress(remetente, configuration["Smtp:FromName"] ?? "Restaurante Italiano"),
-                Subject = subject,
-                Body = htmlMessage,
-                IsBodyHtml = true
-            };
-            mensagem.To.Add(email);
+                using var mensagem = new MailMessage
+                {
+                    From = new MailAddress(remetente, configuration["Smtp:FromName"] ?? "Restaurante Italiano"),
+                    Subject = subject,
+                    Body = htmlMessage,
+                    IsBodyHtml = true
+                };
+                mensagem.To.Add(email);
 
-            using var cliente = new SmtpClient(servidor, porta)
+                using var cliente = new SmtpClient(servidor, porta)
+                {
+                    EnableSsl = true,
+                    Credentials = new NetworkCredential(usuario, configuration["Smtp:Password"])
+                };
+
+                await cliente.SendMailAsync(mensagem);
+            }
+            catch (Exception ex)
             {
-                EnableSsl = true,
-                Credentials = new NetworkCredential(configuration["Smtp:Username"], configuration["Smtp:Password"])
-            };
-
-            await cliente.SendMailAsync(mensagem);
+                logger.LogError(ex, "Falha ao enviar e-mail para {email}.", email);
+                throw;
+            }
         }
     }
 }

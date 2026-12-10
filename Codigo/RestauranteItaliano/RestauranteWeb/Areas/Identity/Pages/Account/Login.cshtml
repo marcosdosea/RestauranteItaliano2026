@@ -1,0 +1,53 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Entrar";
+}
+
+@section Estilos {
+    <link rel="stylesheet" href="~/css/acesso.css" asp-append-version="true">
+}
+
+<section class="acesso">
+    <header class="titulo-pagina titulo-pagina--empilhado">
+        <hgroup class="titulo-pagina__texto">
+            <h1 class="titulo-pagina__titulo">Entrar</h1>
+            <p class="titulo-pagina__resumo">Use o e-mail e a senha do seu acesso.</p>
+        </hgroup>
+    </header>
+
+    <form class="acesso__formulario" id="account" method="post" data-travar-envio>
+        <div asp-validation-summary="ModelOnly" class="acesso__erro text-danger" role="alert"></div>
+
+        <p class="campo campo--obrigatorio">
+            <label class="campo__rotulo" asp-for="Input.Email"></label>
+            <input class="form-control" asp-for="Input.Email" autocomplete="username" placeholder="nome@exemplo.com">
+            <span class="campo__erro text-danger" asp-validation-for="Input.Email"></span>
+        </p>
+        <p class="campo campo--obrigatorio">
+            <label class="campo__rotulo" asp-for="Input.Password"></label>
+            <input class="form-control" asp-for="Input.Password" autocomplete="current-password">
+            <span class="campo__erro text-danger" asp-validation-for="Input.Password"></span>
+        </p>
+        <p class="acesso__lembrar">
+            <input class="form-check-input" asp-for="Input.RememberMe">
+            <label asp-for="Input.RememberMe">Manter conectado</label>
+        </p>
+
+        <p class="grupo-botoes">
+            <button class="btn btn--tinta" type="submit">
+                <svg class="icone" aria-hidden="true"><use href="#icone-confirmar"></use></svg>
+                Entrar
+            </button>
+        </p>
+
+        <p class="acesso__links">
+            <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Criar acesso</a>
+            <a asp-page="./ResendEmailConfirmation">Reenviar e-mail de confirmação</a>
+        </p>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,54 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Criar acesso";
+}
+
+@section Estilos {
+    <link rel="stylesheet" href="~/css/acesso.css" asp-append-version="true">
+}
+
+<section class="acesso">
+    <header class="titulo-pagina titulo-pagina--empilhado">
+        <hgroup class="titulo-pagina__texto">
+            <h1 class="titulo-pagina__titulo">Criar acesso</h1>
+            <p class="titulo-pagina__resumo">Enviaremos um e-mail para você confirmar o cadastro.</p>
+        </hgroup>
+    </header>
+
+    <form class="acesso__formulario" asp-route-returnUrl="@Model.ReturnUrl" method="post" data-travar-envio>
+        <div asp-validation-summary="ModelOnly" class="acesso__erro text-danger" role="alert"></div>
+
+        <p class="campo campo--obrigatorio">
+            <label class="campo__rotulo" asp-for="Input.Email"></label>
+            <input class="form-control" asp-for="Input.Email" autocomplete="username" placeholder="nome@exemplo.com">
+            <span class="campo__erro text-danger" asp-validation-for="Input.Email"></span>
+        </p>
+        <p class="campo campo--obrigatorio">
+            <label class="campo__rotulo" asp-for="Input.Password"></label>
+            <input class="form-control" asp-for="Input.Password" autocomplete="new-password">
+            <small class="campo__ajuda">Mínimo de 6 caracteres, com pelo menos um número.</small>
+            <span class="campo__erro text-danger" asp-validation-for="Input.Password"></span>
+        </p>
+        <p class="campo campo--obrigatorio">
+            <label class="campo__rotulo" asp-for="Input.ConfirmPassword"></label>
+            <input class="form-control" asp-for="Input.ConfirmPassword" autocomplete="new-password">
+            <span class="campo__erro text-danger" asp-validation-for="Input.ConfirmPassword"></span>
+        </p>
+
+        <p class="grupo-botoes">
+            <button class="btn btn--tinta" type="submit">
+                <svg class="icone" aria-hidden="true"><use href="#icone-confirmar"></use></svg>
+                Criar acesso
+            </button>
+        </p>
+
+        <p class="acesso__links">
+            <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Já tenho acesso</a>
+        </p>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
