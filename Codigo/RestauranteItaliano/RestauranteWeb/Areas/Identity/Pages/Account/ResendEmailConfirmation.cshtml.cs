@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using RestauranteWeb.Areas.Identity.Data;
+using RestauranteWeb.Helpers;
 
 namespace RestauranteWeb.Areas.Identity.Pages.Account;
 
@@ -79,7 +80,7 @@ public class ResendEmailConfirmationModel : PageModel
         await _emailSender.SendEmailAsync(
             Input.Email,
             "Confirme seu e-mail",
-            $"Por favor, confirme seu e-mail <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicando aqui</a>.");
+            EmailTemplate.ConfirmacaoDeEmail(callbackUrl));
 
         ModelState.AddModelError(string.Empty, "Verificação do e-mail enviada. Por favor, verifique seu e-mail.");
         return Page();
